@@ -95,12 +95,13 @@ export function DashboardDataProvider({ children }: { children: React.ReactNode 
 
   const setCurrencyFilter = useCallback(async (currency: CurrencyView) => {
     setCurrencyState(currency);
+    if (!session?.user?.can_import) return;
     try {
       await saveCurrencyPreference(currency);
     } catch {
       // Read-only / unauthenticated sessions keep client-side filter state cleanly
     }
-  }, []);
+  }, [session?.user?.can_import]);
 
   const signOut = useCallback(async () => {
     await logoutTeam();

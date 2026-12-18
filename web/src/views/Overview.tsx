@@ -277,7 +277,7 @@ export function Overview() {
         {summary?.available && summary.has_data && !loading && !error && (
           <>
             {/* Hotmart Settlement Cards: Always separated by settlement currency */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <div className={`grid grid-cols-1 ${showBrl && showUsd ? 'md:grid-cols-3' : 'md:grid-cols-2'} gap-4 mb-6`}>
               {showBrl && (
                 <motion.div
                   initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}

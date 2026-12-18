@@ -32,6 +32,7 @@ from .dashboard_data import (
     get_preferences,
     query_enrichment,
     query_geography,
+    query_geography_monthly_export,
     query_hotmart_overview_filter,
     query_issues,
     query_lineage,
@@ -665,6 +666,12 @@ def get_geography_neighborhoods(state: str = "ALL", city: str = "ALL") -> dict:
     if city and city != "ALL":
         rows = [r for r in rows if r["city"].lower() == city.lower()]
     return {"available": True, "rows": rows}
+
+
+@app.get("/api/geography/monthly")
+def get_geography_monthly(start: date | None = None, end: date | None = None) -> dict:
+    start_iso, end_iso = checked_range(start, end)
+    return query_geography_monthly_export(start_iso, end_iso)
 
 
 @app.get("/api/geography.csv")

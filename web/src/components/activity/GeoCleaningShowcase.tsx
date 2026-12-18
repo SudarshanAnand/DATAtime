@@ -93,12 +93,13 @@ export function GeoCleaningShowcase() {
           </div>
         </div>
         <div className="rounded-2xl bg-violet-50 border border-violet-200/70 p-3.5">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-violet-800">k&gt;=5 Privacy Shield</div>
+          <div className="text-[10px] font-bold uppercase tracking-wider text-violet-800">IBGE Match &amp; k&gt;=5 Shield</div>
           <div className="text-lg font-bold text-violet-950 mt-0.5">
-            {audit.neighborhood_buckets_suppressed_lt5?.toLocaleString() ?? 0}
+            {audit.ibge_direct_match_pct ? `${audit.ibge_direct_match_pct}%` : (audit.neighborhood_buckets_suppressed_lt5?.toLocaleString() ?? 0)}
           </div>
           <div className="text-[11px] text-violet-900/80">
-            of {audit.neighborhood_buckets_total?.toLocaleString() ?? 0} buckets masked
+            {audit.ibge_matched_cities ? `${audit.ibge_matched_cities} cities · ` : ''}
+            {audit.neighborhood_buckets_suppressed_lt5?.toLocaleString() ?? 0} nb masked
           </div>
         </div>
         <div className="rounded-2xl bg-rose-50 border border-rose-200/70 p-3.5">

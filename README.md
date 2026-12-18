@@ -28,13 +28,21 @@ DATAtime is a privacy-first analytical workspace that transforms raw **Meta Ads*
 
 ## Dashboard Preview
 
-| Overview (Currency & Attribution Walls) | Insights (Waterfall, Heatmap & Enrichment Suite) |
+| Geographic Sales Analysis (MapLibre GL + Positron) | Revenue Density Heatmap (WebGL) |
 |---|---|
-| ![DATAtime Overview](screenshots/01-overview.png) | ![DATAtime Insights Enriched](screenshots/insights-enriched.png) |
+| ![DATAtime Geography Bubbles](screenshots/geography-bubbles.png) | ![DATAtime Geography Heatmap](screenshots/geography-heatmap.png) |
 
-| Local AI & ML Lab (`/advisors`) | Activity & 365-Day Data Hygiene (`/activity`) |
+| São Paulo Drilldown & Real State Borders | Per-Capita Demand Index (IBGE 2022 Census) |
 |---|---|
-| ![Local ML Lab](screenshots/04-advisors.png) | ![Activity & Hygiene](screenshots/03-activity.png) |
+| ![Sao Paulo Zoom](screenshots/geography-sp-zoom.png) | ![Per-Capita State Index](screenshots/geography-percapita.png) |
+
+| Overview (Hotmart Slice Filters & Currency Walls) | Geography Hygiene & IBGE Match Audit (`96.9%`) |
+|---|---|
+| ![DATAtime Overview](screenshots/01-overview.png) | ![Activity Geo Hygiene](screenshots/activity-geo-audit.png) |
+
+| Insights (Waterfall, Heatmap & Enrichment Suite) | Local AI & ML Lab (`/advisors`) |
+|---|---|
+| ![DATAtime Insights Enriched](screenshots/insights-enriched.png) | ![Local ML Lab](screenshots/04-advisors.png) |
 
 | Team Auth Gate & Examiner Mode | Conversational Grounded Analyst |
 |---|---|
@@ -73,15 +81,15 @@ dashboard.sqlite                 account.sqlite
         |                              |
         +--------------+---------------+
                        v
-        FastAPI Service (127.0.0.1:8787, 25 routes)
-          - Typed summaries, lineage X-Ray, enrichment
-          - Pure-Python ML suite (Holt, K-Means+PCA, Adstock, MAD, Bayes)
+        FastAPI Service (127.0.0.1:8787 / Cloudflare Workers + D1, 30 routes)
+          - Typed summaries, lineage X-Ray, enrichment, geography & slice filters
+          - Pure-Python ML suite (Holt, K-Means+PCA, Adstock, MAD, Bayes, Chi-square lift)
           - Conversational Okapi BM25 analyst + 5 read-only MCP tools
                        |
                        v
-        Next.js 16 App Router UI (Port 3000, single-origin /api proxy)
-          - React 19, TypeScript 7, Tailwind CSS 4, Motion
-          - 6 interactive views + Ctrl+K Viva Tour + 12-slide team deck
+        Next.js 16 App Router UI (Port 3000 / Cloudflare Assets)
+          - React 19, TypeScript 7, Tailwind CSS 4, Motion, MapLibre GL JS
+          - 7 interactive views + Ctrl+K 5-stop Viva Tour + 13-slide team deck
 ```
 
 ---
@@ -104,14 +112,19 @@ All metrics below are reproduced directly by `npm run data:import` using the ano
 | Instagram accepted days | `175` (`190` days dropped) | `365` (`190` field-quarantined) | `+190` days saved with `780k` visits preserved |
 | Authentication & roles | Static `DA` badge | Salted `scrypt` login + Examiner mode | Team-attributed imports + read-only evaluation |
 | Local AI & ML | Static concept page | 4 ML models + BM25 analyst + 5 MCP tools | Zero paid cloud APIs |
-| Automated tests | `7` Python tests | `15` Python unit tests + headless Chrome E2E | Comprehensive auth, pipeline, ML, and API coverage |
-| FastAPI surface | `3` read-only routes | `25` typed endpoints | Auth, ML, lineage, enrichment, staging, exports |
+| Automated tests | `7` Python tests | `16` Python unit tests + headless Chrome E2E | Auth, pipeline, geo/USD unit safety, ML, and API coverage |
+| FastAPI surface | `3` read-only routes | `30` typed endpoints | Auth, Geo, Slice Filters, ML, lineage, enrichment, staging, exports |
 
 ---
 
-## Application Views (6 Routes)
+## Application Views (7 Routes)
 
-- **Overview (`/`):** Separate Hotmart BRL/USD and Instagram traffic cards, Meta attributed ROAS (`2.41x`) vs Macro MER (`3.97x`), quarterly allocation, 12-month cross-source macro table, Attribution & FX Reality Sandbox, and one-click **SQL Lineage X-Ray** links on headline KPIs.
+- **Overview (`/`):** Separate Hotmart BRL/USD and Instagram traffic cards, multi-dimension **Hotmart Slice Filters** (Producer vs. Estimated Coproducer, all 7 products, 2 affiliates, all statuses with strict BRL vs. USD unit safety), Meta attributed ROAS (`2.41x`) vs. Macro MER (`3.97x`), quarterly allocation, 12-month cross-source macro table, Attribution & FX Reality Sandbox, and one-click **SQL Lineage X-Ray** links.
+- **Geographic Sales Analysis (`/geography`):** Production **MapLibre GL JS** map powered by free **OpenFreeMap Positron** vector tiles (with automatic offline **IBGE + Natural Earth GeoJSON** fallback), exact coordinates for `789` IBGE-verified Brazilian cities (`96.9%` direct match from `kelvins/municipios-brasileiros`), **Bubbles / WebGL Heatmap** toggle, floating bubble-anchored tooltips, numbered ranking panel with smooth `flyTo()` zoom, live monthly date slicing, `k>=5` masked neighborhood dropdown, plus 4 deep-dive tabs:
+  - **Per-Capita & States:** IBGE 2022 Census demand index revealing **DF leads at `104.4` sales / 1M residents (`3.33x` Brazil average of `31.4`)**.
+  - **Product Lift & AI:** Chi-square affinity matrix (`chi2 = 80.4, df=21, p < 0.001`: `BA -> Course B 1.75x`, `RJ -> Upgrade 1.53x`, `DF -> Course B 1.51x`, `RS -> Reading Club 02 1.24x`) framed honestly as Hotmart-grounded hypotheses (Meta Ads lacks regional columns).
+  - **Payment & Latency:** `Hotmart Installments 50.6% overdue (R$36,142.86)` and `Bank Slip 5,299 min (~3.7d)` median confirm vs. `Card 0.02 min` and `Pix 2.0 min`.
+  - **Bundles & FX:** `591` same-day `Course A + Reading Club 02` pairs (computed in memory before dropping buyer tokens) plus 10 isolated international purchase currencies.
 - **Insights (`/insights`):** Unit economics, Meta daily performance chart (7d/14d/30d), Hotmart BRL/USD checkout status waterfall (`R$608,091.86` non-completed BRL pool), ticket-tier Pareto (`Core Offer R$200 to R$399` = `50.1%` volume, `75.0%` revenue), 7x24 checkout cadence heatmap (`Mon 10:00` leads volume, `Tue 19:00` leads revenue), plus the **6-card Data Enrichment Suite**:
   - **Pareto / Gini Concentration Curve:** `Gini 0.655`; `102` of `338` active days (`30.2%`) generate `80%` of settled BRL.
   - **Modelled What-If Simulator:** Interactive overdue recovery and peak-window spend-shift planning sliders (clearly labelled *Not Audited Totals*).
@@ -122,7 +135,7 @@ All metrics below are reproduced directly by `npm run data:import` using the ano
 - **Activity & Data Hygiene (`/activity`):** 365-day completeness EKG strip, validation yield rings, SHA-256 import audit entries stamped with teammate `actor_name` and `actor_roll`, sanitized issue table, and Hygiene CSV download.
 - **Local ML Lab, Advisors & MCP (`/advisors`):** Tabbed workspace with pure-Python ML visualizations, collapsible academic Model Cards, live threshold diagnostic rules, and a 5-tool read-only MCP sandbox.
 - **Audited Reports (`/reports`):** Paginated timeline browser, monthly sales trajectory chart, source performance ledger, and privacy-safe CSV / JSON briefing downloads.
-- **Capstone Presentation Deck (`/presentation`, Team Only):** Interactive 12-slide presentation panel with keyboard shortcuts (`Arrow Left/Right`, `Space`, `N` notes, `G` grid, `F` fullscreen), full-size screenshot zoom lightbox, and landscape PDF printing. Hidden and blocked for `examiner` sessions.
+- **Capstone Presentation Deck (`/presentation`, Team Only):** Interactive 13-slide presentation panel featuring a high-resolution real South America + Brazil preview on Slide 8, keyboard shortcuts (`Arrow Left/Right`, `Space`, `N` notes, `G` grid, `F` fullscreen), full-size screenshot zoom lightbox, and landscape PDF printing. Hidden and blocked for `examiner` sessions.
 
 ### Global Interactive Features
 - **Conversational Grounded Analyst (Floating Bot):** Personalized time-of-day greeting addressing the signed-in user, natural small-talk intents (`hi`, `hello`, `who are you`, `thanks`, `bye`), multi-turn message thread, Okapi BM25 retrieval over live SQLite and ML passages (with optional local Ollama phrasing hook via `DATATIME_OLLAMA_MODEL`), dynamic follow-up chips, and one-click action buttons (`Open Insights`, `Open ML Lab`, `Filter Jun 2025`, `Inspect SQL Lineage`).

@@ -20,6 +20,7 @@ try:
         parse_hotmart_enriched,
         query_geography_payload,
         query_hotmart_filter,
+        query_hotmart_geo_monthly,
         query_hotmart_monthly_dims,
         write_geo_tables,
     )
@@ -29,6 +30,7 @@ except ImportError:
         parse_hotmart_enriched,
         query_geography_payload,
         query_hotmart_filter,
+        query_hotmart_geo_monthly,
         query_hotmart_monthly_dims,
         write_geo_tables,
     )
@@ -1012,6 +1014,21 @@ def query_hotmart_monthly_dims_export() -> dict:
         return {"available": False, "rows": [], "options": {"products": [], "affiliates": [], "statuses": []}}
     with closing(connect(read_only=True)) as conn:
         return query_hotmart_monthly_dims(conn)
+
+
+def query_geography_monthly_export(start: str | None = None, end: str | None = None) -> dict:
+    """Return monthly geo rollup rows optionally bounded by start/end ISO dates."""
+    if not DB.exists():
+        return {"available": False, "rows": []}
+    with closing(connect(read_only=True)) as conn:
+        pack = query_hotmart_geo_monthly(conn)
+    if not pack.get("available"):
+        return pack
+    sm = start[:7] if start else None
+    em = end[:7] if end else None
+    if sm or em:
+        pack["rows"] = [r for r in pack["rows"] if (not sm or r[0] >= sm) and (not em or r[0] <= em)]
+    return pack
 
 
 BRAZIL_HOLIDAYS_2025: list[tuple[str, str, str]] = [

@@ -733,8 +733,24 @@ export type GeoAudit = {
   neighborhood_rows_suppressed_lt5?: number;
   negative_coproducer_formula_rows?: number;
   same_day_multi_product_events?: number;
+  ibge_direct_match_rows?: number;
+  ibge_total_br_rows?: number;
+  ibge_direct_match_pct?: number;
+  ibge_matched_cities?: number;
+  ibge_fuzzy_recovered?: number;
+  ibge_unmatched_cities?: number;
   coproducer_formula_note?: string;
   examples?: Array<{ raw: string; cleaned: string; rule: string }>;
+};
+
+export type PerCapitaState = {
+  state: string;
+  population: number;
+  completed_orders: number;
+  producer_brl: number;
+  orders_per_1m: number;
+  brl_per_100k: number;
+  index_vs_br: number;
 };
 
 export type GeographyResponse = {
@@ -746,6 +762,8 @@ export type GeographyResponse = {
     prior_strength_m: number;
   };
   options?: HotmartFilterOption;
+  per_capita_states?: PerCapitaState[];
+  national_orders_per_1m?: number;
   affinity?: {
     states: string[];
     products: Array<{ code: string; label: string }>;
@@ -811,6 +829,25 @@ export async function fetchGeographyNeighborhoods(
   });
   if (!response.ok) throw new Error('Could not load neighborhood drilldown.');
   return response.json() as Promise<{ available: boolean; rows: NeighborhoodRow[] }>;
+}
+
+export async function fetchGeographyMonthly(
+  start?: string,
+  end?: string,
+): Promise<{
+  available: boolean;
+  columns?: string[];
+  rows: Array<[string, string, string, string, string, string, number, number, number, number]>;
+}> {
+  const p = new URLSearchParams();
+  if (start) p.set('start', start);
+  if (end) p.set('end', end);
+  const response = await fetch(`${base}/api/geography/monthly?${p}`, {
+    credentials: 'include',
+    cache: 'no-store',
+  });
+  if (!response.ok) throw new Error('Could not load monthly geography slice.');
+  return response.json();
 }
 
 export function geographyCsvUrl(params: {

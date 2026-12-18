@@ -77,5 +77,11 @@
       "cleaned": "São Paulo, SP, Brazil",
       "rule": "neighborhood_in_city"
     }
-  ]
+  ],
+  "ibge_direct_match_rows": 9511,
+  "ibge_total_br_rows": 9815,
+  "ibge_direct_match_pct": 96.9,
+  "ibge_matched_cities": 789,
+  "ibge_fuzzy_recovered": 3,
+  "ibge_unmatched_cities": 78
 }

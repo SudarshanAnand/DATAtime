@@ -21,6 +21,17 @@ PRODUCT_LABELS: dict[str, str] = {
     "Reading_Club_Collection_03_CODE": "Reading Club 03",
 }
 
+# Official IBGE 2022 Demographic Census population per Brazilian state (total 203,080,756)
+IBGE_STATE_POP_2022: dict[str, int] = {
+    "SP": 44411238, "MG": 20539989, "RJ": 16055174, "BA": 14141626,
+    "PR": 11444380, "RS": 10882965, "PE": 9058931,  "CE": 8794957,
+    "PA": 8120131,  "SC": 7610361,  "GO": 7056495,  "MA": 6776699,
+    "PB": 3974687,  "AM": 3941613,  "ES": 3833712,  "MT": 3658649,
+    "RN": 3302729,  "PI": 3271199,  "AL": 3127683,  "DF": 2817381,
+    "MS": 2757013,  "SE": 2210004,  "RO": 1581196,  "TO": 1511460,
+    "AC": 830018,   "AP": 733759,   "RR": 636707,
+}
+
 
 def product_label(code: str) -> str:
     return PRODUCT_LABELS.get(code, code.replace("_CODE", "").replace("_", " "))
@@ -135,6 +146,19 @@ def ensure_geo_tables(conn: sqlite3.Connection) -> None:
           key TEXT PRIMARY KEY,
           value_json TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS hotmart_geo_monthly (
+          month TEXT NOT NULL,
+          country TEXT NOT NULL,
+          state TEXT NOT NULL,
+          city TEXT NOT NULL,
+          status TEXT NOT NULL,
+          currency TEXT NOT NULL,
+          row_count INTEGER NOT NULL,
+          producer_sum REAL NOT NULL,
+          coproducer_est_brl_sum REAL NOT NULL,
+          converted_producer_brl_sum REAL NOT NULL,
+          PRIMARY KEY(month, country, state, city, status, currency)
+        );
         """
     )
 
@@ -146,6 +170,7 @@ def parse_hotmart_enriched(raw_rows: list[dict[str, str]], fieldnames: list[str]
 
     dim_daily: dict[tuple[str, str, str, str, str, str, str], list[float]] = {}
     geo_agg: dict[tuple[str, str, str, str, str, str, str], list[float]] = {}
+    geo_monthly: dict[tuple[str, str, str, str, str, str], list[float]] = {}
     nb_agg: dict[tuple[str, str, str, str, str], list[float]] = {}
     fx_agg: dict[tuple[str, str, str], list[float]] = {}
     lat_map: dict[str, list[float]] = defaultdict(list)
@@ -197,6 +222,13 @@ def parse_hotmart_enriched(raw_rows: list[dict[str, str]], fieldnames: list[str]
         gbk[2] += coprod_val
         gbk[3] += conv_prod
 
+        mk = (day[:7], country, state, city, status, currency)
+        mbk = geo_monthly.setdefault(mk, [0.0, 0.0, 0.0, 0.0])
+        mbk[0] += 1.0
+        mbk[1] += prod_amt
+        mbk[2] += coprod_val
+        mbk[3] += conv_prod
+
         if nb and country == "Brazil":
             nk = (state, city, nb, status, currency)
             nbk = nb_agg.setdefault(nk, [0.0, 0.0, 0.0])
@@ -246,6 +278,7 @@ def parse_hotmart_enriched(raw_rows: list[dict[str, str]], fieldnames: list[str]
     return {
         "dim_daily": dim_daily,
         "geo_agg": geo_agg,
+        "geo_monthly": geo_monthly,
         "nb_agg": nb_agg,
         "fx_agg": fx_agg,
         "latency": latency_rows,
@@ -264,6 +297,7 @@ def write_geo_tables(conn: sqlite3.Connection, parsed_geo: dict | None) -> None:
     for tbl in (
         "hotmart_dim_daily",
         "hotmart_geo_agg",
+        "hotmart_geo_monthly",
         "hotmart_neighborhood_agg",
         "hotmart_payment_latency",
         "hotmart_bundles_agg",
@@ -288,6 +322,14 @@ def write_geo_tables(conn: sqlite3.Connection, parsed_geo: dict | None) -> None:
             for k, v in parsed_geo["geo_agg"].items()
         ],
     )
+    if parsed_geo.get("geo_monthly"):
+        conn.executemany(
+            "INSERT INTO hotmart_geo_monthly VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            [
+                (*k, int(v[0]), round(v[1], 2), round(v[2], 2), round(v[3], 2))
+                for k, v in parsed_geo["geo_monthly"].items()
+            ],
+        )
     conn.executemany(
         "INSERT INTO hotmart_neighborhood_agg VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
         [
@@ -667,6 +709,41 @@ def query_geography_payload(conn: sqlite3.Connection) -> dict:
         for r in conn.execute("SELECT status, SUM(row_count) c FROM hotmart_dim_daily GROUP BY status ORDER BY c DESC")
     ]
 
+    # Per-capita state penetration (IBGE 2022 Census, Completed BRL)
+    br_state_rows = conn.execute(
+        """
+        SELECT state, SUM(row_count) cnt, ROUND(SUM(producer_sum), 2) rev
+        FROM hotmart_geo_agg
+        WHERE country='Brazil' AND currency='BRL' AND status='completed' AND state != 'Unknown'
+        GROUP BY state
+        """
+    ).fetchall()
+    nat_orders = sum(int(r["cnt"]) for r in br_state_rows)
+    nat_pop = sum(IBGE_STATE_POP_2022.values())
+    nat_per_1m = (nat_orders / max(1, nat_pop)) * 1_000_000.0
+    per_capita_states = []
+    for r in br_state_rows:
+        st = r["state"]
+        pop = IBGE_STATE_POP_2022.get(st)
+        if not pop:
+            continue
+        cnt = int(r["cnt"])
+        rev = float(r["rev"])
+        orders_per_1m = (cnt / pop) * 1_000_000.0
+        rev_per_100k = (rev / pop) * 100_000.0
+        per_capita_states.append(
+            {
+                "state": st,
+                "population": pop,
+                "completed_orders": cnt,
+                "producer_brl": round(rev, 2),
+                "orders_per_1m": round(orders_per_1m, 1),
+                "brl_per_100k": round(rev_per_100k, 2),
+                "index_vs_br": round(orders_per_1m / max(0.1, nat_per_1m), 2),
+            }
+        )
+    per_capita_states.sort(key=lambda x: -x["orders_per_1m"])
+
     return {
         "available": True,
         "global_refund_prior": {
@@ -676,6 +753,8 @@ def query_geography_payload(conn: sqlite3.Connection) -> dict:
             "prior_strength_m": 25,
         },
         "options": {"products": products, "affiliates": affiliates, "statuses": statuses},
+        "per_capita_states": per_capita_states,
+        "national_orders_per_1m": round(nat_per_1m, 1),
         "affinity": {
             "states": top_states,
             "products": [{"code": p, "label": product_label(p)} for p in top_products],
@@ -748,4 +827,35 @@ def query_hotmart_monthly_dims(conn: sqlite3.Connection) -> dict:
         "columns": ["month", "currency", "product", "affiliate", "status", "count", "producer", "coprod_brl", "conv_prod_brl", "neg_coprod"],
         "rows": rows,
         "options": {"products": products, "affiliates": affiliates, "statuses": statuses},
+    }
+
+
+def query_hotmart_geo_monthly(conn: sqlite3.Connection) -> dict:
+    """Compact monthly geo rollup so /geography slices Date Ranges live on local SQLite & Cloudflare D1."""
+    if not _has_geo_tables(conn):
+        return {"available": False, "rows": []}
+    exists = conn.execute(
+        "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='hotmart_geo_monthly'"
+    ).fetchone()
+    if not exists or exists[0] == 0:
+        return {"available": False, "rows": []}
+    rows = [
+        [
+            r["month"],
+            r["country"],
+            r["state"],
+            r["city"],
+            r["status"],
+            r["currency"],
+            int(r["row_count"]),
+            round(float(r["producer_sum"]), 2),
+            round(float(r["coproducer_est_brl_sum"]), 2),
+            round(float(r["converted_producer_brl_sum"]), 2),
+        ]
+        for r in conn.execute("SELECT * FROM hotmart_geo_monthly")
+    ]
+    return {
+        "available": True,
+        "columns": ["month", "country", "state", "city", "status", "currency", "count", "producer", "coprod_brl", "conv_prod_brl"],
+        "rows": rows,
     }

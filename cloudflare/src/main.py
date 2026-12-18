@@ -625,6 +625,20 @@ async def get_geography_neighborhoods(request: Request, state: str = "ALL", city
     return {"available": True, "rows": out}
 
 
+@app.get("/api/geography/monthly")
+async def get_geography_monthly(request: Request, start: date | None = None, end: date | None = None):
+    start_iso, end_iso = _checked_range(start, end)
+    pack = await _cache_get(_db(request), "geography_monthly") or {"available": False, "rows": []}
+    if not pack.get("available"):
+        return pack
+    sm = start_iso[:7] if start_iso else None
+    em = end_iso[:7] if end_iso else None
+    rows = pack.get("rows", [])
+    if sm or em:
+        rows = [r for r in rows if (not sm or r[0] >= sm) and (not em or r[0] <= em)]
+    return {"available": True, "columns": pack.get("columns", []), "rows": rows}
+
+
 @app.get("/api/geography.csv")
 async def export_geography_csv(
     request: Request,

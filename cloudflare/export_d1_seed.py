@@ -21,6 +21,7 @@ from tools.dashboard_data import (
     DB,
     query_enrichment,
     query_geography,
+    query_geography_monthly_export,
     query_hotmart_monthly_dims_export,
     query_lineage,
     query_summary,
@@ -165,6 +166,7 @@ def main() -> None:
         "hotmart_monthly_dims": query_hotmart_monthly_dims_export(),
         "geography_all": geo_full,
         "geography_neighborhoods": nb_compact,
+        "geography_monthly": query_geography_monthly_export(),
     }
 
     for key, payload in caches.items():
