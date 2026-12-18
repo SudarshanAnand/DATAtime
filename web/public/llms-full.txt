@@ -1,0 +1,50 @@
+# DATAtime: Full Technical & Statistical Reference
+
+Canonical URL: https://app.datatime.workers.dev/
+Repository (MIT License): https://github.com/SudarshanAnand/DATAtime
+Academic Context: Birla Institute of Technology and Science (BITS), Pilani | BSc Computer Science & AI Final Capstone (2026-2027)
+Team: Sudarshan (`2023EBCS094`), Victor Goncalves De Antoni (`2023EB03277`), Sruti Ranjan Samanta Roy (`2023EB03024`)
+Supervisor: Prof. Vamsi Bandi
+
+## Accounting & Privacy Guardrails
+1. Meta attributed value (`R$899,829.07`) is never summed with Hotmart settled bank receipts (`R$1,479,525.56` BRL, `$2,959.07` USD).
+2. Currencies are strictly separated. On international rows, USD Producer `K` is never summed directly with BRL Estimated Coproducer `L`; BRL-equivalent combined views use converted Producer `P + L` (`R$26,318.59`).
+3. Daily Reach is never aggregated across days or ad rows (Instagram displays single-day reach `92,613` on `2025-12-31`).
+4. Zero PII enters SQLite or Cloudflare D1: names, emails, documents, phones, postal codes, street addresses, transaction IDs, and checkout keys are stripped before ingest.
+5. `k >= 5` neighborhood suppression masks `2,352 / 2,892` rare neighborhood buckets (`81.3%`) into `Other (<5 orders)`. Filtered dropdowns fold any remaining `<5` bucket into `Other (<5 orders)`.
+6. CSV exports neutralize formula injection (`=`, `+`, `-`, `@`, `\t`, `\r`).
+
+## Dataset Coverage & Data Hygiene (2025)
+- Meta Ads: `83,959` accepted rows (`2025-01-12` to `2025-12-31`), including `3,930` zero-spend rows yielding `186` lagged purchases (`R$53,755.96`).
+- Hotmart Sales: `9,892` transactions across `19` zero-PII columns (`2025-01-01` to `2025-12-31`), `6,433` completed (`6,373` BRL, `60` USD), `3,459` non-completed tracked separately (`R$608,091.86` BRL pool).
+- Instagram Organic: `365` days (`190` days had negative `Content Interactions` cell-quarantined to `NULL`, preserving `780,003` visits, `29,396,708` views, and `182,752` link clicks).
+- City Normalization: `931` raw city strings collapsed to `888` (`205` case/whitespace trims, `66` neighborhoods moved out of City, `11` typos normalized, `2` corrupt international entries flagged).
+- IBGE Municipality Match (`kelvins/municipios-brasileiros`, MIT): `9,511 / 9,815` Brazilian rows (`96.90%`) direct-matched across `789` cities, plus `3` fuzzy recoveries (`cutoff=0.88`).
+
+## Geographic, Product & Payment Findings
+- Top BRL cities (Completed Producer): Sao Paulo `R$211,624.71` (`871` sales), Rio de Janeiro `R$118,360.03` (`440`), Brasilia `R$68,936.66` (`294`), Porto Alegre `R$52,401.72` (`221`), Belo Horizonte `R$44,665.42` (`174`).
+- IBGE 2022 Census Per-Capita Penetration (Brazil avg `31.4` sales / 1M): DF `104.4` (`3.33x`), RS `50.1` (`1.60x`), SP `44.2` (`1.41x`), RJ `43.4` (`1.38x`), SC `35.2` (`1.12x`), PR `33.0` (`1.05x`).
+- Product x State Affinity (top 8 BR states x top 4 products, Completed BRL): `chi2 = 80.4`, `df = 21`, `p < 0.001`. Top lifts: BA -> Course B (`1.75x`), RJ -> Course A Upgrade (`1.53x`), DF -> Course B (`1.51x`), RS -> Reading Club 02 (`1.24x`).
+- Payment Friction (BRL): Credit Card `4,512` attempts (`76.0%` settled, `0.02` min median confirm, `867` canceled); Pix `2,505` (`70.4%` settled, `16.2%` overdue, `2.0` min); Hotmart Installments `2,125` (`42.5%` settled, `50.6%` overdue = `R$36,142.86`, `0.07` min); Bank Slip `639` (`40.2%` settled, `29.0%` overdue, `30.0%` expired, `5,299` min ~`3.7` days median confirm).
+- Same-Day Co-Purchase Pairs (`878` multi-product buyer-days): Course A + Reading Club 02 (`591`), Course A + Course A Upgrade (`184`), Reading Club 02 + Reading Club 03 (`71`), Course A + Course B (`43`).
+
+## Local Explainable ML Suite (Pure Python)
+- Multiplicative Weekday-Seasonal Holt Forecast (14d): 28d walk-forward MAE `R$11,021.94` vs naive baseline `R$12,217.37` (`-9.8%`).
+- K-Means (`k=4`) + 2D PCA: Silhouette `0.486`, explained variance `86.3%`.
+- Adstock Ridge (3-fold CV): RMSE `R$8,330.83`, in-sample `R2 = 0.187` (reflects absent email/launch calendar data).
+- Modified Z-Score (MAD): `10` outlier days flagged (peak `2025-06-09`, Mod Z `64.8`).
+- Empirical Bayes Overdue Recovery: `R$16,709.55` expected lift across `R$91,919.39` overdue pool.
+
+## Honest Limitations
+- No shared customer IDs across Meta Ads and Hotmart.
+- Meta Ads exports contain no country, state, city, or product columns; regional lifts are Hotmart-grounded hypotheses.
+- Column L (`Estimated Coproducer Residual`) is formula-derived `(H*0.918)-2-K` (BRL) or `(R*0.918)-2-P` (FX BRL), producing `20` negative values on `R$1.00` bumps.
+- `Affiliate_0001` accounts for `9,876 / 9,892` orders (`99.84%`).
+
+## API Endpoints (31 Routes)
+- Health: `GET /api/health`
+- Auth: `GET /api/auth/session`, `POST /api/auth/setup`, `POST /api/auth/login`, `POST /api/auth/examiner`, `POST /api/auth/switch`, `POST /api/auth/change-password`, `POST /api/auth/logout`
+- Analytics & Geo: `GET /api/summary`, `GET /api/hotmart/filter`, `GET /api/geography`, `GET /api/geography/neighborhoods`, `GET /api/geography/monthly`, `GET /api/ml/insights`, `GET /api/lineage`, `GET /api/enrichment`, `GET /api/preferences`, `PUT /api/preferences`
+- Advisors, Chat & MCP: `GET /api/advisors`, `POST /api/ask`, `GET /api/mcp/tools`, `POST /api/mcp/call`
+- Staged Imports (local team only): `POST /api/imports/preview`, `POST /api/imports/confirm`, `DELETE /api/imports/{upload_id}`, `POST /api/imports/reset`
+- Exports: `GET /api/export.csv`, `GET /api/geography.csv`, `GET /api/ml/reproducibility.csv`, `GET /api/rejection-report.csv`, `GET /api/briefing.json`

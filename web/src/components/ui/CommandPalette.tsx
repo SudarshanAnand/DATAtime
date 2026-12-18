@@ -131,8 +131,11 @@ export function CommandPalette({
     >
       <div className="p-4 border-b border-gray-100 flex items-center gap-3">
         <Search className="w-4 h-4 text-gray-400 shrink-0" aria-hidden="true" />
-        <h1 id={titleId} className="visually-hidden">Command Palette &amp; Viva Tour</h1>
+        <h2 id={titleId} className="visually-hidden">Command Palette &amp; Viva Tour</h2>
         <input
+          id="command-palette-search"
+          name="command_search"
+          aria-label="Search views, Viva Tour stops, ML models, or Lineage X-Ray"
           ref={inputRef}
           type="search"
           value={query}

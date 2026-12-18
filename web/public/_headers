@@ -1,0 +1,15 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Link: <https://app.datatime.workers.dev/llms.txt>; rel="alternate"; type="text/markdown"
+
+/geo/*
+  Cache-Control: public, max-age=86400
+
+/presentation
+  X-Robots-Tag: noindex, nofollow
+
+/presentation/*
+  X-Robots-Tag: noindex, nofollow

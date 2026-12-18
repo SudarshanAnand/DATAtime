@@ -1,0 +1,28 @@
+# DATAtime: Omnichannel Marketing & Revenue Analytics
+
+> BITS Pilani BSc Computer Science & AI Final Capstone Project (Academic Year 2026-2027).
+> Privacy-first analytics workspace for Meta Ads, Instagram Organic, and Hotmart Sales CSV exports, built with zero paid external AI APIs and live on Cloudflare Workers + D1.
+
+- Live App: https://app.datatime.workers.dev/
+- Source Code (MIT): https://github.com/SudarshanAnand/DATAtime
+- Team: Sudarshan (2023EBCS094), Victor Goncalves De Antoni (2023EB03277), Sruti Ranjan Samanta Roy (2023EB03024)
+- Supervisor: Prof. Vamsi Bandi
+
+## Core Verified 2025 Facts
+- Meta Ads (`83,959` rows, BRL only): Spend `R$372,942.93`, Impressions `23,405,944`, Link Clicks `213,183`, Attributed Purchases `2,754`, Attributed Revenue `R$899,829.07` (`2.41x` ROAS).
+- Hotmart Sales (`9,892` rows, `19` zero-PII columns): BRL `6,373` completed (`R$1,479,525.56` Producer; `R$769,100.25` Est. Coproducer residual); USD `60` completed (`$2,959.07` Producer, isolated from BRL).
+- Instagram Organic (`365` days, `190` field-quarantined): Profile Visits `780,003`, Bio Link Clicks `182,752`, Views `29,396,708`, Latest Single-Day Reach `92,613` (`2025-12-31`).
+- Geography (`789` IBGE-verified Brazilian cities, `96.9%` direct match): DF leads per-capita at `104.4` sales/1M residents (`3.33x` Brazil average of `31.4`); Product x State Chi-square `80.4 (df=21, p < 0.001)`.
+- Payment Friction: Hotmart Installments `50.6%` overdue (`R$36,142.86`), Bank Slip confirms in `5,299` min median (~`3.7` days) vs Credit Card `0.02` min and Pix `2.0` min.
+
+## Key Public Routes
+- [Overview](https://app.datatime.workers.dev/): Headline KPIs, Hotmart slice filters (recipient, product, affiliate, status), Macro MER (`3.97x`), SQL Lineage X-Ray.
+- [Geographic Sales Analysis](https://app.datatime.workers.dev/geography/): MapLibre GL Positron vector map, WebGL density heatmap, per-capita index, chi-square affinity matrix, payment friction, bundles, FX table.
+- [Insights](https://app.datatime.workers.dev/insights/): Checkout leakage waterfall (`R$608,091.86` non-completed BRL), 7x24 heatmap, Pareto Gini (`0.655`), Brazil 2025 calendar overlay.
+- [Activity & Hygiene](https://app.datatime.workers.dev/activity/): 365-day EKG, SHA-256 import logs, `931 -> 888` raw vs cleaned city normalization, `k>=5` privacy shield (`2,352` rare neighborhoods masked).
+- [Local AI & ML Lab](https://app.datatime.workers.dev/advisors/): Holt 14-day forecast (`MAE R$11,021.94`), K-Means PCA (`Silhouette 0.486`), Adstock Ridge (`R2 0.187`), MAD anomalies, Empirical Bayes recovery, read-only MCP sandbox.
+- [Audited Reports](https://app.datatime.workers.dev/reports/): Paginated ledger, formula-safe CSV downloads, JSON briefing export.
+
+## Full Technical Context
+- Full documentation: https://app.datatime.workers.dev/llms-full.txt
+- Read-only MCP tool descriptor: https://app.datatime.workers.dev/.well-known/mcp.json

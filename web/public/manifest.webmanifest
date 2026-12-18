@@ -1,0 +1,16 @@
+{
+  "name": "DATAtime Analytics",
+  "short_name": "DATAtime",
+  "description": "Privacy-first omnichannel marketing, MapLibre geography, and explainable ML analytics workspace.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7F7F9",
+  "theme_color": "#121212",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

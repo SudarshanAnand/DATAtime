@@ -50,9 +50,9 @@ export function LineageDialog({
               <Database className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
-              <h1 id={titleId} className="text-xl font-semibold text-gray-900 tracking-tight">
+              <h2 id={titleId} className="text-xl font-semibold text-gray-900 tracking-tight">
                 Data Lineage &amp; SQL Provenance X-Ray
-              </h1>
+              </h2>
               <p className="text-xs text-gray-500 mt-0.5">
                 Trace every headline KPI from raw CSV columns through Python validation and SQLite queries.
               </p>

@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /presentation/
+Disallow: /api/auth/
+
+Sitemap: https://app.datatime.workers.dev/sitemap.xml

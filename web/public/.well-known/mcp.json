@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "name": "DATAtime Read-Only Analytics MCP",
+  "description": "Bounded read-only inspection tools over validated Meta Ads, Instagram Organic, and Hotmart Sales aggregates.",
+  "protocol": "mcp-read-only-v1",
+  "base_url": "https://app.datatime.workers.dev",
+  "tools_endpoint": "https://app.datatime.workers.dev/api/mcp/tools",
+  "call_endpoint": "https://app.datatime.workers.dev/api/mcp/call",
+  "read_only": true,
+  "tools": [
+    "get_kpi_summary",
+    "compare_periods",
+    "get_funnel_dropoffs",
+    "list_data_quality_issues",
+    "get_reconciliation_status"
+  ]
+}

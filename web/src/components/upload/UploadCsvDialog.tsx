@@ -166,9 +166,9 @@ export function UploadCsvDialog({ open, onClose }: { open: boolean; onClose: () 
               <FileSpreadsheet className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
-              <h1 id={titleId} className="text-xl font-semibold tracking-tight text-gray-900">
+              <h2 id={titleId} className="text-xl font-semibold tracking-tight text-gray-900">
                 Validated CSV Import
-              </h1>
+              </h2>
               <p className="text-xs text-gray-500 mt-0.5">
                 Stage, SHA-256 verify, inspect coverage, and atomically replace one source.
               </p>

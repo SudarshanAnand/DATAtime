@@ -81,7 +81,7 @@ dashboard.sqlite                 account.sqlite
         |                              |
         +--------------+---------------+
                        v
-        FastAPI Service (127.0.0.1:8787 / Cloudflare Workers + D1, 30 routes)
+        FastAPI Service (127.0.0.1:8787 / Cloudflare Workers + D1, 31 routes)
           - Typed summaries, lineage X-Ray, enrichment, geography & slice filters
           - Pure-Python ML suite (Holt, K-Means+PCA, Adstock, MAD, Bayes, Chi-square lift)
           - Conversational Okapi BM25 analyst + 5 read-only MCP tools

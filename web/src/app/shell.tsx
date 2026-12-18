@@ -1,13 +1,24 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { Navbar } from '../components/layout/Navbar';
 import { FloatingActionBar } from '../components/layout/FloatingActionBar';
 import { UploadCsvDialog } from '../components/upload/UploadCsvDialog';
 import { CommandPalette } from '../components/ui/CommandPalette';
 import { LineageDialog } from '../components/ui/LineageDialog';
 import { TeamAuthGate } from '../components/auth/TeamAuthGate';
+import { JsonLd } from '../components/seo/JsonLd';
+import { buildBreadcrumbJsonLd } from '../lib/seo';
 import { DashboardDataProvider, useDashboardData } from '../data/DashboardDataContext';
+
+const PUBLIC_BREADCRUMBS: Record<string, { name: string; path: string }> = {
+  '/geography': { name: 'Geographic Sales Analysis', path: '/geography' },
+  '/insights': { name: 'Insights & Revenue Concentration', path: '/insights' },
+  '/activity': { name: 'Activity & Data Hygiene Audit', path: '/activity' },
+  '/advisors': { name: 'Local AI & Explainable ML Lab', path: '/advisors' },
+  '/reports': { name: 'Audited Reports & CSV Exports', path: '/reports' },
+};
 
 function ShellInner({ children }: { children: React.ReactNode }) {
   const { session, authLoading, lineageOpen, lineageFocus, openLineage, closeLineage } = useDashboardData();
@@ -69,8 +80,12 @@ function ShellInner({ children }: { children: React.ReactNode }) {
 }
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname() || '/';
+  const normalized = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
+  const breadcrumb = PUBLIC_BREADCRUMBS[normalized];
   return (
     <DashboardDataProvider>
+      {breadcrumb && <JsonLd data={buildBreadcrumbJsonLd(breadcrumb.name, breadcrumb.path)} />}
       <ShellInner>{children}</ShellInner>
     </DashboardDataProvider>
   );

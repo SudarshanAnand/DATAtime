@@ -258,7 +258,7 @@ export function PresentationDeck() {
                   Turning messy Meta Ads, Instagram, and Hotmart CSV exports into audited daily metrics, team-attributed imports, and explainable local Python models with zero paid APIs.
                 </p>
                 <div className="flex flex-wrap gap-2 text-xs">
-                  {['90,757 accepted rows', '28 FastAPI endpoints', '19 zero-PII Hotmart cols', 'Cloudflare D1 live'].map((chip) => (
+                  {['90,757 accepted rows', '31 FastAPI endpoints', '19 zero-PII Hotmart cols', 'Cloudflare D1 live'].map((chip) => (
                     <span key={chip} className="rounded-full bg-white/10 border border-white/10 px-3 py-1 font-medium text-gray-200 tnum">
                       {chip}
                     </span>
@@ -527,6 +527,13 @@ export function PresentationDeck() {
               <BrazilSlidePreview />
             </div>
             <div className="lg:col-span-5 space-y-3 text-xs">
+              <div className="rounded-2xl bg-violet-50 border border-violet-200 p-4">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-violet-800">IBGE Per-Capita Demand</div>
+                <div className="text-lg font-bold text-violet-950 mt-1 tnum">DF: 104.4 / 1M (3.33x BR avg)</div>
+                <p className="text-violet-900/90 mt-1 leading-relaxed">
+                  96.9% direct IBGE match across 789 Brazilian cities (Brazil avg 31.4 / 1M). RS (50.1), SP (44.2), and RJ (43.4) follow.
+                </p>
+              </div>
               <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4">
                 <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Chi-Square Product x State Lift</div>
                 <div className="text-lg font-bold text-emerald-950 mt-1 tnum">chi2 = 80.4 (df=21, p &lt; 0.001)</div>
@@ -673,9 +680,9 @@ export function PresentationDeck() {
               objectPosition="object-center"
               shot={{
                 src: '/presentation/08-command-palette.webp',
-                alt: 'Command Palette and 4-step Viva Tour dialog',
+                alt: 'Command Palette and 5-stop Viva Tour dialog',
                 title: 'Ctrl+K Viva Tour',
-                caption: 'Quick jump stops across all key audit proofs',
+                caption: 'Quick jump stops across Overview, Geography, Activity, Insights & ML',
               }}
               onZoom={setLightbox}
             />
@@ -695,37 +702,53 @@ export function PresentationDeck() {
 
       case 11:
         return (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <div className="lg:col-span-7 rounded-2xl border border-gray-200 bg-white p-5 space-y-3">
-              <h3 className="text-sm font-bold text-gray-900">Completed Verification Checks</h3>
-              <div className="space-y-2.5">
-                {VERIFICATION_CHECKS.map((item) => (
-                  <div key={item.label} className="rounded-xl bg-gray-50 border border-gray-100 p-3 flex items-start justify-between gap-3 text-xs">
-                    <div className="flex items-start gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" aria-hidden="true" />
-                      <div>
-                        <div className="font-semibold text-gray-900">{item.label}</div>
-                        <div className="text-gray-500 mt-0.5">{item.detail}</div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+            <div className="lg:col-span-7 rounded-2xl border border-gray-200 bg-white p-5 space-y-3 flex flex-col justify-between">
+              <div className="space-y-3">
+                <h3 className="text-sm font-bold text-gray-900">Completed Verification Checks</h3>
+                <div className="space-y-2.5">
+                  {VERIFICATION_CHECKS.map((item) => (
+                    <div key={item.label} className="rounded-xl bg-gray-50 border border-gray-100 p-3 flex items-start justify-between gap-3 text-xs">
+                      <div className="flex items-start gap-2.5">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" aria-hidden="true" />
+                        <div>
+                          <div className="font-semibold text-gray-900">{item.label}</div>
+                          <div className="text-gray-500 mt-0.5">{item.detail}</div>
+                        </div>
                       </div>
+                      <span className="shrink-0 rounded-full bg-emerald-100 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-900">
+                        {item.result}
+                      </span>
                     </div>
-                    <span className="shrink-0 rounded-full bg-emerald-100 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-900">
-                      {item.result}
-                    </span>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
             </div>
-            <div className="lg:col-span-5 rounded-2xl border border-amber-200 bg-amber-50/70 p-5 space-y-3 text-xs">
-              <div className="flex items-center gap-2 font-bold text-sm text-amber-950">
-                <AlertCircle className="w-4 h-4 text-amber-700" aria-hidden="true" />
-                Honest Limits &amp; Future Work
+            <div className="lg:col-span-5 flex flex-col gap-4 justify-between">
+              <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-5 space-y-3 text-xs">
+                <div className="flex items-center gap-2 font-bold text-sm text-amber-950">
+                  <AlertCircle className="w-4 h-4 text-amber-700" aria-hidden="true" />
+                  Honest Data Limits
+                </div>
+                <ul className="space-y-2.5 text-amber-950/90 leading-relaxed list-disc pl-4">
+                  <li><strong>No Meta geo/product breakdown:</strong> Regional lifts come strictly from Hotmart and are framed as ad hypotheses.</li>
+                  <li><strong>Column L is estimated residual:</strong> Formula (H*0.918)-2-K creates 20 negative R$1 rows; USD K is isolated from BRL L.</li>
+                  <li><strong>Affiliate skew:</strong> Affiliate_0001 holds 99.84% of orders (9,876 / 9,892); Affiliate_0002 has 16 rows.</li>
+                  <li><strong>No person-level linkage or email calendar:</strong> Planned launches like June 9 still need ActiveCampaign exports.</li>
+                </ul>
               </div>
-              <ul className="space-y-2.5 text-amber-950/90 leading-relaxed list-disc pl-4">
-                <li><strong>No Meta geo/product breakdown:</strong> Regional lifts come strictly from Hotmart and are framed as ad hypotheses.</li>
-                <li><strong>Column L is estimated residual:</strong> Formula (H*0.918)-2-K creates 20 negative R$1 rows; USD K is isolated from BRL L.</li>
-                <li><strong>Affiliate skew:</strong> Affiliate_0001 holds 99.84% of orders (9,876 / 9,892); Affiliate_0002 has 16 rows.</li>
-                <li><strong>No person-level linkage or email calendar:</strong> Planned launches like June 9 still need ActiveCampaign exports.</li>
-              </ul>
+              <div className="flex-1 rounded-2xl border border-violet-200 bg-violet-50/60 p-5 space-y-3 text-xs">
+                <div className="flex items-center gap-2 font-bold text-sm text-violet-950">
+                  <ShieldCheck className="w-4 h-4 text-violet-700" aria-hidden="true" />
+                  Next-Phase Roadmap
+                </div>
+                <ul className="space-y-2 text-violet-950/90 leading-relaxed list-disc pl-4">
+                  <li><strong>Official Hotmart Split API:</strong> Replace formula-estimated column L with audited coproducer payout ledgers.</li>
+                  <li><strong>ActiveCampaign Calendar Sync:</strong> Tag scheduled launch emails to boost Adstock Ridge explanatory power.</li>
+                  <li><strong>Meta Region Breakdown:</strong> Add state-level ad spend exports to validate regional ROAS hypotheses directly.</li>
+                  <li><strong>Multi-Tenant Postgres + OIDC:</strong> Upgrade single-team SQLite/D1 auth when onboarding external clients.</li>
+                </ul>
+              </div>
             </div>
           </div>
         );

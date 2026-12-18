@@ -73,7 +73,7 @@ export const BEFORE_AFTER_ROWS = [
   {
     metric: 'API endpoints',
     before: '3 read-only endpoints',
-    after: '28 typed FastAPI endpoints',
+    after: '31 typed FastAPI endpoints',
     delta: 'Auth, Geo, ML, MCP',
   },
 ];
