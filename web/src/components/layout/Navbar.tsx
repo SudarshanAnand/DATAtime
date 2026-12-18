@@ -52,6 +52,7 @@ export function Navbar({
 
   const navItems = [
     { name: 'Overview', path: '/' },
+    { name: 'Geography', path: '/geography' },
     { name: 'Insights', path: '/insights' },
     { name: 'Activity', path: '/activity' },
     { name: 'Advisors', path: '/advisors' },

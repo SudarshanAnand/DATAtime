@@ -50,7 +50,7 @@ export function CommandPalette({
       ? [
           {
             id: 'tour-slides',
-            label: 'Open Capstone Presentation Deck (12 Slides)',
+            label: 'Open Capstone Presentation Deck (13 Slides)',
             subtitle: 'Interactive projector slides, speaker notes, full-size screenshots, and PDF print',
             group: 'Viva Tour' as const,
             icon: Sparkles,
@@ -93,7 +93,16 @@ export function CommandPalette({
       icon: FileSpreadsheet,
       run: () => router.push('/insights'),
     },
-    { id: 'nav-overview', label: 'Go to Overview', subtitle: 'Headline KPIs, Unit Economics & Attribution Sandbox', group: 'Navigation', icon: Compass, run: () => router.push('/') },
+    {
+      id: 'tour-geography',
+      label: 'Viva Stop 5: Geography Map & Product-Region Lift (Chi-square 80.4)',
+      subtitle: 'Brazil bubble map, state product lifts, payment friction, and bundles',
+      group: 'Viva Tour',
+      icon: Compass,
+      run: () => router.push('/geography'),
+    },
+    { id: 'nav-overview', label: 'Go to Overview', subtitle: 'Headline KPIs, Recipient/Product Filters & Attribution Sandbox', group: 'Navigation', icon: Compass, run: () => router.push('/') },
+    { id: 'nav-geography', label: 'Go to Geography', subtitle: 'Brazil Bubble Map, Top Cities, Affinity Lift & FX Split', group: 'Navigation', icon: Compass, run: () => router.push('/geography') },
     { id: 'nav-insights', label: 'Go to Insights', subtitle: 'Checkout Funnel, 7×24 Heatmap & Ticket Tiers', group: 'Navigation', icon: Compass, run: () => router.push('/insights') },
     { id: 'nav-activity', label: 'Go to Activity & Hygiene', subtitle: '365-Day EKG & SHA-256 Audit Logs', group: 'Navigation', icon: Compass, run: () => router.push('/activity') },
     { id: 'nav-advisors', label: 'Go to Local AI & Advisors', subtitle: 'ML Model Cards, PCA Regimes, Forecast & MCP Sandbox', group: 'Navigation', icon: Compass, run: () => router.push('/advisors') },

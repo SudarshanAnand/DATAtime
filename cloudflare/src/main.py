@@ -520,6 +520,138 @@ async def enrichment(request: Request, start: date | None = None, end: date | No
     return data or {"available": False}
 
 
+@app.get("/api/hotmart/filter")
+async def hotmart_overview_filter(
+    request: Request,
+    start: date | None = None,
+    end: date | None = None,
+    recipient: str = "producer",
+    product: str = "ALL",
+    affiliate: str = "ALL",
+    status: str = "completed",
+):
+    start_iso, end_iso = _checked_range(start, end)
+    if recipient not in ("producer", "combined", "coproducer"):
+        raise HTTPException(status_code=422, detail="recipient must be producer, combined, or coproducer")
+    dims = await _cache_get(_db(request), "hotmart_monthly_dims") or {}
+    if not dims.get("available"):
+        return {"available": False, "options": {"products": [], "affiliates": [], "statuses": []}}
+    s_month = start_iso[:7] if start_iso else None
+    e_month = end_iso[:7] if end_iso else None
+    buckets: dict[str, dict] = {}
+    for row in dims.get("rows", []):
+        m, cur, prod, aff, st, cnt, prod_s, coprod_s, conv_s, neg = row
+        if s_month and m < s_month:
+            continue
+        if e_month and m > e_month:
+            continue
+        if product != "ALL" and prod != product:
+            continue
+        if affiliate != "ALL" and aff != affiliate:
+            continue
+        if status != "ALL" and st != status.lower():
+            continue
+        b = buckets.setdefault(
+            cur,
+            {
+                "currency": cur,
+                "count": 0,
+                "producer_native": 0.0,
+                "coproducer_est_brl": 0.0,
+                "converted_producer_brl": 0.0,
+                "negative_coprod_rows": 0,
+            },
+        )
+        b["count"] += int(cnt)
+        b["producer_native"] += float(prod_s)
+        b["coproducer_est_brl"] += float(coprod_s)
+        b["converted_producer_brl"] += float(conv_s)
+        b["negative_coprod_rows"] += int(neg)
+
+    by_cur: dict[str, dict] = {}
+    for cur, b in buckets.items():
+        ps = round(b["producer_native"], 2)
+        cs = round(b["coproducer_est_brl"], 2)
+        cv = round(b["converted_producer_brl"], 2)
+        if cur == "BRL":
+            disp = ps if recipient == "producer" else (cs if recipient == "coproducer" else ps + cs)
+            disp_cur = "BRL"
+        else:
+            if recipient == "producer":
+                disp, disp_cur = ps, "USD"
+            elif recipient == "coproducer":
+                disp, disp_cur = cs, "BRL"
+            else:
+                disp, disp_cur = cv + cs, "BRL"
+        by_cur[cur] = {
+            **b,
+            "producer_native": ps,
+            "coproducer_est_brl": cs,
+            "converted_producer_brl": cv,
+            "display_value": round(disp, 2),
+            "display_currency": disp_cur,
+        }
+    return {
+        "available": True,
+        "filters": {"start": start_iso, "end": end_iso, "recipient": recipient, "product": product, "affiliate": affiliate, "status": status},
+        "by_currency": by_cur,
+        "options": dims.get("options", {"products": [], "affiliates": [], "statuses": []}),
+        "coproducer_disclaimer": (
+            "Coproducer figures are Estimated Coproducer Residual in BRL derived from (H*0.918)-2-K "
+            "(or (R*0.918)-2-P on FX sales). USD Producer K is never added directly to BRL coproducer figures."
+        ),
+    }
+
+
+@app.get("/api/geography")
+async def get_geography(request: Request):
+    data = await _cache_get(_db(request), "geography_all")
+    return data or {"available": False}
+
+
+@app.get("/api/geography/neighborhoods")
+async def get_geography_neighborhoods(request: Request, state: str = "ALL", city: str = "ALL"):
+    pack = await _cache_get(_db(request), "geography_neighborhoods") or {}
+    if not pack.get("available"):
+        return {"available": False, "rows": []}
+    out = []
+    city_l = city.lower()
+    for st, ct, nb, stt, cur, cnt, ps, cs in pack.get("rows", []):
+        if state != "ALL" and st != state:
+            continue
+        if city != "ALL" and ct.lower() != city_l:
+            continue
+        out.append({"state": st, "city": ct, "neighborhood": nb, "status": stt, "currency": cur, "count": cnt, "producer": ps, "coprod_brl": cs})
+    return {"available": True, "rows": out}
+
+
+@app.get("/api/geography.csv")
+async def export_geography_csv(
+    request: Request,
+    recipient: str = "producer",
+    product: str = "ALL",
+    affiliate: str = "ALL",
+    status: str = "completed",
+    currency: str = "BRL",
+):
+    data = await _cache_get(_db(request), "geography_all") or {}
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    cols = ["country", "state", "city", "product", "affiliate", "status", "currency", "count", "producer", "coproducer_est_brl", "converted_producer_brl"]
+    w.writerow(cols)
+    for r in data.get("geo_rows", []):
+        if currency != "ALL" and r["currency"] != currency:
+            continue
+        if product != "ALL" and r["product"] != product:
+            continue
+        if affiliate != "ALL" and r["affiliate"] != affiliate:
+            continue
+        if status != "ALL" and r["status"] != status.lower():
+            continue
+        w.writerow([_safe_csv_cell(r[k]) for k in ("country", "state", "city", "product", "affiliate", "status", "currency", "count", "producer", "coprod_brl", "conv_prod_brl")])
+    return Response(content=buf.getvalue(), media_type="text/csv; charset=utf-8", headers={"Content-Disposition": 'attachment; filename="datatime-geography-export.csv"'})
+
+
 @app.get("/api/preferences")
 async def read_prefs(request: Request):
     return await _prefs(_db(request))
@@ -835,6 +967,73 @@ async def ask(request: Request, body: AskBody):
                 "confidence": "high",
                 "limitations": [STANDARD_LIMITATION],
                 "actions": [{"label": "Inspect SQL Lineage", "kind": "lineage", "target": "hotmart_brl"}],
+            },
+        },
+        {
+            "search_text": "state region geography map city brazil sp rj df ba rs mg sc product target ads course a course b upgrade reading club chi square lift",
+            "answer": {
+                "observation": (
+                    "Across top 8 Brazilian states and 4 products, Chi-square is 80.4 (df=21, p < 0.001). "
+                    "Key lifts: BA -> Course B (1.75x), RJ -> Course A Upgrade (1.53x), DF -> Course B (1.51x), RS -> Reading Club 02 (1.24x)."
+                ),
+                "evidence": [
+                    {"metric": "chi_square_state_product", "value": 80.4, "period": "2025 BRL", "source": "hotmart_sales"},
+                    {"metric": "top_state_lift", "value": "BA -> Course B (1.75x)", "period": "2025 BRL", "source": "hotmart_sales"},
+                ],
+                "recommendation": "Test regional ad hypotheses on /geography while noting Meta Ads lacks state/city columns.",
+                "confidence": "medium",
+                "limitations": ["Meta Ads exports lack state, city, or product columns; lifts are Hotmart-grounded hypotheses."],
+                "actions": [{"label": "Open Geography Map", "kind": "navigate", "target": "/geography"}],
+            },
+        },
+        {
+            "search_text": "payment method installments pix bank slip boleto credit card latency confirmation delay overdue recovery",
+            "answer": {
+                "observation": (
+                    "Hotmart Installments carry 50.6% overdue rate (1,075 overdue, R$36,142.86). "
+                    "Bank Slip takes 5,299 min median (~3.7 days) to confirm vs 0.02 min for Credit Card and 2.0 min for Pix."
+                ),
+                "evidence": [
+                    {"metric": "installments_overdue_brl", "value": 36142.86, "period": "2025 BRL", "source": "hotmart_sales"},
+                    {"metric": "installments_overdue_pct", "value": 50.6, "period": "2025 BRL", "source": "hotmart_sales"},
+                ],
+                "recommendation": "Separate Hotmart Installments reminders from instant Pix/Card checkout messaging.",
+                "confidence": "high",
+                "limitations": ["Overdue attempts are excluded from settled revenue totals."],
+                "actions": [{"label": "Open Geography & Payment", "kind": "navigate", "target": "/geography"}],
+            },
+        },
+        {
+            "search_text": "bundle order bump co purchase same day reading club upgrade cross sell",
+            "answer": {
+                "observation": (
+                    "Top same-day co-purchase pair: Course A + Reading Club 02 (591 buyer-days), followed by "
+                    "Course A + Course A Upgrade (184 buyer-days) across 878 multi-product buyer-days."
+                ),
+                "evidence": [
+                    {"metric": "top_bundle_days", "value": 591, "period": "2025 completed", "source": "hotmart_sales"},
+                ],
+                "recommendation": "Feature Reading Club 02 as a low-friction checkout bump on Course A.",
+                "confidence": "high",
+                "limitations": ["Co-purchase counts are aggregated in memory during extraction with zero buyer IDs saved."],
+                "actions": [{"label": "Explore Bundles", "kind": "navigate", "target": "/geography"}],
+            },
+        },
+        {
+            "search_text": "coproducer producer split formula column l negative residual usd brl affiliate k anonymity neighborhood",
+            "answer": {
+                "observation": (
+                    "Estimated Coproducer Residual (column L) uses (H*0.918)-2-K on BRL rows and (R*0.918)-2-P on FX rows, "
+                    "yielding R$769,100.25 BRL est. on completed BRL (20 negative rows on R$1 bumps). USD Producer K ($2,959.07) is never added to BRL L (R$9,824.90)."
+                ),
+                "evidence": [
+                    {"metric": "producer_brl", "value": 1479525.56, "period": "2025 BRL", "source": "hotmart_sales"},
+                    {"metric": "coproducer_est_brl", "value": 769100.25, "period": "2025 BRL", "source": "hotmart_sales"},
+                ],
+                "recommendation": "Treat column L as an estimated residual until confirmed against official Hotmart settlement statements.",
+                "confidence": "high",
+                "limitations": ["81.3% of neighborhoods (<5 orders) are suppressed to protect privacy."],
+                "actions": [{"label": "Inspect SQL Lineage", "kind": "lineage", "target": "hotmart_geo_and_coprod"}],
             },
         },
     ]

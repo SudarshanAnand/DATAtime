@@ -128,6 +128,32 @@ class DashboardApiTest(unittest.TestCase):
         self.assertEqual(self.client.post("/api/auth/logout").status_code, 204)
         self.assertEqual(self.client.put("/api/preferences", json={"currency": "BRL"}).status_code, 401)
 
+    def test_enriched_hotmart_geo_and_unit_safety(self):
+        # Write enriched Hotmart CSV with BRL + USD rows including FX conversion and dirty city
+        (dashboard_data.DATA / "Hotmart_Sales_Anonymized_EN.csv").write_text(
+            "Sale Date,Confirmation Date,Settlement Currency,Purchase Currency,Product Code,Affiliate Name,Status,Payment Type,Number of Installments,Coupon,Sold Product Price,Amount Received by Producer,Converted Amount Received by Producer,Converted Total Price,Estimated Coproducer Residual (BRL),Country,State,City,Neighborhood\n"
+            "10/02/2025 10:00:00,10/02/2025 10:02:00,BRL,BRL,Course_A_CODE,Affiliate_0001,Completed,Pix,1,,500.00,300.00,,,157.00,Brazil,SP,São Paulo,Centro\n"
+            "10/02/2025 11:00:00,10/02/2025 11:00:02,USD,EUR,Course_B_CODE,Affiliate_0001,Completed,Credit Card,1,,99.00,60.00,350.00,600.00,198.80,Portugal,PT,Lisboa,\n"
+            "10/02/2025 12:00:00,,BRL,BRL,Course_A_CODE,Affiliate_0002,Overdue,Hotmart Installments,12,,300.00,180.00,,,93.40,Brazil,RJ,Rio de Janeiro,Tijuca\n",
+            encoding="utf-8",
+        )
+        dashboard_data.run_import()
+        flt = self.client.get("/api/hotmart/filter?recipient=combined&status=completed")
+        self.assertEqual(flt.status_code, 200)
+        by_cur = flt.json()["by_currency"]
+        self.assertEqual(by_cur["BRL"]["display_value"], 457.00)
+        # USD combined MUST use Converted Producer BRL (350) + Coprod BRL (198.80) = 548.80, NEVER USD 60 + 198.80
+        self.assertEqual(by_cur["USD"]["display_value"], 548.80)
+        self.assertEqual(by_cur["USD"]["display_currency"], "BRL")
+
+        geo = self.client.get("/api/geography")
+        self.assertEqual(geo.status_code, 200)
+        self.assertTrue(geo.json()["available"])
+        geo_csv = self.client.get("/api/geography.csv?currency=BRL&status=completed")
+        self.assertEqual(geo_csv.status_code, 200)
+        self.assertIn("Course_A_CODE", geo_csv.text)
+        self.assertEqual(self.client.get("/api/hotmart/filter?recipient=bad").status_code, 422)
+
     def test_advisors_ask_and_mcp(self):
         adv = self.client.get("/api/advisors?roas_target=3.0")
         self.assertEqual(adv.status_code, 200)

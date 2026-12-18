@@ -14,6 +14,25 @@ from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+try:
+    from .dashboard_geo import (
+        ensure_geo_tables,
+        parse_hotmart_enriched,
+        query_geography_payload,
+        query_hotmart_filter,
+        query_hotmart_monthly_dims,
+        write_geo_tables,
+    )
+except ImportError:
+    from tools.dashboard_geo import (
+        ensure_geo_tables,
+        parse_hotmart_enriched,
+        query_geography_payload,
+        query_hotmart_filter,
+        query_hotmart_monthly_dims,
+        write_geo_tables,
+    )
+
 ROOT = Path(__file__).resolve().parents[2]
 DATA = Path(__file__).resolve().parents[1] / "data"
 DB = ROOT / ".memory" / "dashboard" / "dashboard.sqlite"
@@ -227,6 +246,7 @@ def connect(read_only: bool = False) -> sqlite3.Connection:
         connection.execute("ALTER TABLE daily_metrics ADD COLUMN ad_rows INTEGER NOT NULL DEFAULT 0")
     if "zero_spend_purchases" not in metric_cols:
         connection.execute("ALTER TABLE daily_metrics ADD COLUMN zero_spend_purchases REAL NOT NULL DEFAULT 0")
+    ensure_geo_tables(connection)
     return connection
 
 
@@ -272,6 +292,10 @@ def parse_csv_bytes(source: str, filename: str, raw: bytes, formats: tuple[str, 
     ticket_tiers: dict[tuple[str, str, str], tuple[str, int, list[float]]] = {}
     launch_pulse: dict[tuple[str, str, int], list[float]] = {}
     zero_spend_monthly: dict[str, list[float]] = {}
+    hotmart_enriched_rows: list[dict[str, str]] = []
+    has_hotmart_enriched = source == "hotmart_sales" and (
+        "Product Code" in fieldnames or "City" in fieldnames or "State" in fieldnames
+    )
     issues: list[tuple[str, int, str | None, str, str, str]] = []
 
     for row_number, row in enumerate(reader, start=2):
@@ -375,6 +399,8 @@ def parse_csv_bytes(source: str, filename: str, raw: bytes, formats: tuple[str, 
             currency = row.get("Settlement Currency", "").strip() or None
             status = row.get("Status", "").strip().lower()
             amount = number(row.get("Amount Received by Producer", ""))
+            if has_hotmart_enriched and day is not None and currency is not None and status:
+                hotmart_enriched_rows.append(row)
 
             if day is not None and currency is not None and status and status != "completed":
                 excluded += 1
@@ -424,6 +450,12 @@ def parse_csv_bytes(source: str, filename: str, raw: bytes, formats: tuple[str, 
     if accepted == 0:
         raise ValueError(f"No usable rows found in {filename} for source {source}")
 
+    hotmart_geo = (
+        parse_hotmart_enriched(hotmart_enriched_rows, fieldnames, active_formats)
+        if has_hotmart_enriched
+        else None
+    )
+
     return {
         "source": source,
         "filename": filename,
@@ -443,6 +475,7 @@ def parse_csv_bytes(source: str, filename: str, raw: bytes, formats: tuple[str, 
         "ticket_tiers": ticket_tiers,
         "launch_pulse": launch_pulse,
         "zero_spend_monthly": zero_spend_monthly,
+        "hotmart_geo": hotmart_geo,
         "issues": issues,
     }
 
@@ -503,6 +536,7 @@ def commit_parsed_source(
                     for (day, cur, slot), vals in parsed["launch_pulse"].items()
                 ],
             )
+        write_geo_tables(conn, parsed.get("hotmart_geo"))
 
     conn.executemany(
         "INSERT INTO import_issues (source, row_number, day, rule_code, disposition, message) VALUES (?, ?, ?, ?, ?, ?)",
@@ -936,8 +970,48 @@ def query_lineage() -> dict:
                 "sql_query": "SELECT SUM(profile_visits), SUM(link_clicks), SUM(views) FROM daily_metrics WHERE source='instagram'",
                 "guardrail": "Daily Reach is never summed across days; latest single-day observation is shown separately.",
             },
+            {
+                "id": "hotmart_geo_and_coprod",
+                "label": "Hotmart Geography, Products & Est. Coproducer Split",
+                "csv_file": "Hotmart_Sales_Anonymized_EN.csv",
+                "csv_columns": ["Product Code", "Affiliate Name", "Payment Type", "Purchase Currency", "Country", "State", "City", "Neighborhood (k>=5)", "Estimated Coproducer Residual (BRL)"],
+                "validation_rule": "PII columns stripped before storage; neighborhoods with <5 orders rolled into 'Other (<5 orders)'; dirty city strings normalized and audited. Column L formula: (H*0.918)-2-K (BRL) or (R*0.918)-2-P (FX BRL).",
+                "sql_query": "SELECT state, city, SUM(row_count), SUM(producer_sum), SUM(coproducer_est_brl_sum) FROM hotmart_geo_agg WHERE status='completed' GROUP BY state, city",
+                "guardrail": "USD Producer K is never summed with BRL Coproducer L; Meta Ads has no regional columns so lifts are framed as hypotheses.",
+            },
         ],
     }
+
+
+def query_geography() -> dict:
+    """Return full geography, product-affinity, payment-friction, bundle, FX, and audit payload."""
+    if not DB.exists():
+        return {"available": False}
+    with closing(connect(read_only=True)) as conn:
+        return query_geography_payload(conn)
+
+
+def query_hotmart_overview_filter(
+    start: str | None = None,
+    end: str | None = None,
+    recipient: str = "producer",
+    product: str = "ALL",
+    affiliate: str = "ALL",
+    status: str = "completed",
+) -> dict:
+    """Filter Hotmart Overview headline cards by recipient split, product, affiliate, and status."""
+    if not DB.exists():
+        return {"available": False, "options": {"products": [], "affiliates": [], "statuses": []}}
+    with closing(connect(read_only=True)) as conn:
+        return query_hotmart_filter(conn, start, end, recipient, product, affiliate, status)
+
+
+def query_hotmart_monthly_dims_export() -> dict:
+    """Export compact monthly dimension rollups for Cloudflare Workers D1 caching."""
+    if not DB.exists():
+        return {"available": False, "rows": [], "options": {"products": [], "affiliates": [], "statuses": []}}
+    with closing(connect(read_only=True)) as conn:
+        return query_hotmart_monthly_dims(conn)
 
 
 BRAZIL_HOLIDAYS_2025: list[tuple[str, str, str]] = [

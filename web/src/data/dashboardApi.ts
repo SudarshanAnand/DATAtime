@@ -612,3 +612,214 @@ export function mlReproUrl(kind: 'forecast' | 'clusters', start?: string, end?: 
   if (end) p.set('end', end);
   return `${base}/api/ml/reproducibility.csv?${p}`;
 }
+
+export type RecipientMode = 'producer' | 'combined' | 'coproducer';
+
+export type HotmartFilterOption = {
+  products: Array<{ code: string; label: string; count: number }>;
+  affiliates: Array<{ name: string; count: number }>;
+  statuses: Array<{ status: string; count: number }>;
+};
+
+export type HotmartFilterCurrency = {
+  currency: string;
+  count: number;
+  producer_native: number;
+  coproducer_est_brl: number;
+  converted_producer_brl: number;
+  display_value: number;
+  display_currency: 'BRL' | 'USD';
+  negative_coprod_rows: number;
+};
+
+export type HotmartFilterResponse = {
+  available: boolean;
+  filters?: {
+    start: string | null;
+    end: string | null;
+    recipient: RecipientMode;
+    product: string;
+    affiliate: string;
+    status: string;
+  };
+  by_currency?: Record<string, HotmartFilterCurrency>;
+  options: HotmartFilterOption;
+  coproducer_disclaimer?: string;
+};
+
+export type GeoRow = {
+  country: string;
+  state: string;
+  city: string;
+  product: string;
+  affiliate: string;
+  status: string;
+  currency: string;
+  count: number;
+  producer: number;
+  coprod_brl: number;
+  conv_prod_brl: number;
+};
+
+export type NeighborhoodRow = {
+  state: string;
+  city: string;
+  neighborhood: string;
+  status: string;
+  currency: string;
+  count: number;
+  producer: number;
+  coprod_brl: number;
+};
+
+export type AffinityCell = {
+  state: string;
+  product: string;
+  product_label: string;
+  count: number;
+  share_pct: number;
+  baseline_pct: number;
+  lift: number;
+};
+
+export type PaymentFrictionRow = {
+  payment_type: string;
+  total: number;
+  completed: number;
+  completed_brl: number;
+  overdue: number;
+  overdue_brl: number;
+  canceled: number;
+  canceled_brl: number;
+  expired: number;
+  expired_brl: number;
+  refunded: number;
+  refunded_brl: number;
+  chargeback: number;
+  overdue_pct: number;
+  canceled_pct: number;
+  expired_pct: number;
+  completion_pct: number;
+  median_confirm_min: number;
+  p90_confirm_min: number;
+};
+
+export type BundleRow = {
+  product_a: string;
+  label_a: string;
+  product_b: string;
+  label_b: string;
+  co_purchase_days: number;
+};
+
+export type FxRow = {
+  purchase_currency: string;
+  settlement_currency: string;
+  status: string;
+  count: number;
+  sold_price_sum: number;
+  producer_settlement_sum: number;
+  converted_producer_brl_sum: number;
+  coproducer_est_brl_sum: number;
+};
+
+export type GeoAudit = {
+  total_rows?: number;
+  raw_city_variants?: number;
+  cleaned_city_variants?: number;
+  flag_counts?: Record<string, number>;
+  neighborhood_buckets_total?: number;
+  neighborhood_buckets_suppressed_lt5?: number;
+  neighborhood_rows_suppressed_lt5?: number;
+  negative_coproducer_formula_rows?: number;
+  same_day_multi_product_events?: number;
+  coproducer_formula_note?: string;
+  examples?: Array<{ raw: string; cleaned: string; rule: string }>;
+};
+
+export type GeographyResponse = {
+  available: boolean;
+  global_refund_prior?: {
+    completed: number;
+    refunded: number;
+    rate_pct: number;
+    prior_strength_m: number;
+  };
+  options?: HotmartFilterOption;
+  affinity?: {
+    states: string[];
+    products: Array<{ code: string; label: string }>;
+    chi_square: number;
+    df: number;
+    p_value: number;
+    sample_size: number;
+    cells: AffinityCell[];
+    top_hypotheses: AffinityCell[];
+    caveat: string;
+  };
+  payment_friction?: PaymentFrictionRow[];
+  bundles?: BundleRow[];
+  fx_international?: FxRow[];
+  geo_audit?: GeoAudit;
+  coupons_completed?: Record<string, number>;
+  installments_completed?: Record<string, number>;
+  negative_coprod_rows?: number;
+  geo_rows?: GeoRow[];
+};
+
+export async function fetchHotmartFilter(params: {
+  start?: string;
+  end?: string;
+  recipient: RecipientMode;
+  product: string;
+  affiliate: string;
+  status: string;
+}): Promise<HotmartFilterResponse> {
+  const p = new URLSearchParams({
+    recipient: params.recipient,
+    product: params.product,
+    affiliate: params.affiliate,
+    status: params.status,
+  });
+  if (params.start) p.set('start', params.start);
+  if (params.end) p.set('end', params.end);
+  const response = await fetch(`${base}/api/hotmart/filter?${p}`, {
+    credentials: 'include',
+    cache: 'no-store',
+  });
+  if (!response.ok) throw new Error('Could not filter Hotmart aggregates.');
+  return response.json() as Promise<HotmartFilterResponse>;
+}
+
+export async function fetchGeography(): Promise<GeographyResponse> {
+  const response = await fetch(`${base}/api/geography`, {
+    credentials: 'include',
+    cache: 'no-store',
+  });
+  if (!response.ok) throw new Error('Could not load geographic analytics.');
+  return response.json() as Promise<GeographyResponse>;
+}
+
+export async function fetchGeographyNeighborhoods(
+  state: string,
+  city: string,
+): Promise<{ available: boolean; rows: NeighborhoodRow[] }> {
+  const p = new URLSearchParams({ state, city });
+  const response = await fetch(`${base}/api/geography/neighborhoods?${p}`, {
+    credentials: 'include',
+    cache: 'no-store',
+  });
+  if (!response.ok) throw new Error('Could not load neighborhood drilldown.');
+  return response.json() as Promise<{ available: boolean; rows: NeighborhoodRow[] }>;
+}
+
+export function geographyCsvUrl(params: {
+  recipient: RecipientMode;
+  product: string;
+  affiliate: string;
+  status: string;
+  currency: string;
+}) {
+  const p = new URLSearchParams(params);
+  return `${base}/api/geography.csv?${p}`;
+}

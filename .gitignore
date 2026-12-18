@@ -27,6 +27,7 @@ __pycache__/
 cloudflare/python_modules/
 cloudflare/public/
 cloudflare/d1_seed_full.sql
+cloudflare/d1_seed_analytics_only.sql
 cloudflare/seed_batches/
 
 # Environment variables & secrets
@@ -40,3 +41,7 @@ cloudflare/seed_batches/
 Thumbs.db
 desktop.ini
 *.log
+
+# Raw spreadsheets (never commit to public GitHub)
+*.xlsx
+*.xls

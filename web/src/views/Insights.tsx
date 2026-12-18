@@ -83,12 +83,20 @@ export function Insights() {
                   Explore the 14-day Multiplicative Holt Forecast, K-Means + 2D PCA campaign clusters, and Adstock Hill Saturation Curve in Advisors.
                 </p>
               </div>
-              <Link
-                href="/advisors"
-                className="btn-press shrink-0 px-4 py-2.5 rounded-xl bg-[#D4F84F] text-gray-900 text-xs font-bold hover:brightness-95"
-              >
-                Open ML Lab &rarr;
-              </Link>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <Link
+                  href="/geography"
+                  className="btn-press px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-xs font-bold hover:bg-white/20"
+                >
+                  Geography &amp; Lift &rarr;
+                </Link>
+                <Link
+                  href="/advisors"
+                  className="btn-press px-4 py-2.5 rounded-xl bg-[#D4F84F] text-gray-900 text-xs font-bold hover:brightness-95"
+                >
+                  Open ML Lab &rarr;
+                </Link>
+              </div>
             </div>
           </div>
         )}

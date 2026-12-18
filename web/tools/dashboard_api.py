@@ -31,6 +31,8 @@ from .dashboard_data import (
     confirm_upload,
     get_preferences,
     query_enrichment,
+    query_geography,
+    query_hotmart_overview_filter,
     query_issues,
     query_lineage,
     query_summary,
@@ -617,4 +619,93 @@ def export_briefing(start: date | None = None, end: date | None = None) -> JSONR
     return JSONResponse(
         content=json.loads(json.dumps(payload)),
         headers={"Content-Disposition": 'attachment; filename="datatime-audited-briefing.json"'},
+    )
+
+
+@app.get("/api/hotmart/filter")
+def hotmart_overview_filter(
+    start: date | None = None,
+    end: date | None = None,
+    recipient: str = "producer",
+    product: str = "ALL",
+    affiliate: str = "ALL",
+    status: str = "completed",
+) -> dict:
+    start_iso, end_iso = checked_range(start, end)
+    if recipient not in ("producer", "combined", "coproducer"):
+        raise HTTPException(status_code=422, detail="recipient must be producer, combined, or coproducer")
+    return query_hotmart_overview_filter(
+        start=start_iso,
+        end=end_iso,
+        recipient=recipient,
+        product=product,
+        affiliate=affiliate,
+        status=status,
+    )
+
+
+@app.get("/api/geography")
+def get_geography() -> dict:
+    data = query_geography()
+    if not data.get("available"):
+        return {"available": False}
+    out = dict(data)
+    out.pop("neighborhoods", None)
+    return out
+
+
+@app.get("/api/geography/neighborhoods")
+def get_geography_neighborhoods(state: str = "ALL", city: str = "ALL") -> dict:
+    data = query_geography()
+    if not data.get("available"):
+        return {"available": False, "rows": []}
+    rows = data.get("neighborhoods", [])
+    if state and state != "ALL":
+        rows = [r for r in rows if r["state"] == state]
+    if city and city != "ALL":
+        rows = [r for r in rows if r["city"].lower() == city.lower()]
+    return {"available": True, "rows": rows}
+
+
+@app.get("/api/geography.csv")
+def export_geography_csv(
+    recipient: str = "producer",
+    product: str = "ALL",
+    affiliate: str = "ALL",
+    status: str = "completed",
+    currency: str = "BRL",
+) -> Response:
+    if recipient not in ("producer", "combined", "coproducer"):
+        raise HTTPException(status_code=422, detail="recipient must be producer, combined, or coproducer")
+    data = query_geography()
+    output = io.StringIO(newline="")
+    writer = csv.writer(output)
+    columns = ["country", "state", "city", "product", "affiliate", "status", "currency", "count", "producer", "coproducer_est_brl", "converted_producer_brl"]
+    writer.writerow(columns)
+    for r in data.get("geo_rows", []):
+        if currency != "ALL" and r["currency"] != currency:
+            continue
+        if product != "ALL" and r["product"] != product:
+            continue
+        if affiliate != "ALL" and r["affiliate"] != affiliate:
+            continue
+        if status != "ALL" and r["status"] != status.lower():
+            continue
+        writer.writerow([
+            _safe_csv_cell(r["country"]),
+            _safe_csv_cell(r["state"]),
+            _safe_csv_cell(r["city"]),
+            _safe_csv_cell(r["product"]),
+            _safe_csv_cell(r["affiliate"]),
+            _safe_csv_cell(r["status"]),
+            _safe_csv_cell(r["currency"]),
+            _safe_csv_cell(r["count"]),
+            _safe_csv_cell(r["producer"]),
+            _safe_csv_cell(r["coprod_brl"]),
+            _safe_csv_cell(r["conv_prod_brl"]),
+        ])
+    return Response(
+        content=output.getvalue(),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="datatime-geography-export.csv"'},
     )

@@ -37,11 +37,11 @@ const MiniBotFace = () => (
 );
 
 const DEFAULT_PROMPTS = [
+  'Which product sells best in DF vs RJ?',
+  'Why are Hotmart Installments overdue?',
   'Why are Meta conversions 0 in May?',
-  'How much Hotmart revenue is overdue?',
-  'Compare Brazil paydays vs holidays',
-  'Show zero-spend lagged Meta purchases',
-  'Explain Pareto revenue concentration',
+  'Explain the coproducer formula and USD rule',
+  'Top same-day product bundles',
 ];
 
 type ChatMessage =

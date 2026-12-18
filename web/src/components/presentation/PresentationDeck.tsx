@@ -257,7 +257,7 @@ export function PresentationDeck() {
                   Turning messy Meta Ads, Instagram, and Hotmart CSV exports into audited daily metrics, team-attributed imports, and explainable local Python models with zero paid APIs.
                 </p>
                 <div className="flex flex-wrap gap-2 text-xs">
-                  {['90,757 accepted rows', '24 FastAPI endpoints', '4 local ML models', '14 passing tests'].map((chip) => (
+                  {['90,757 accepted rows', '28 FastAPI endpoints', '19 zero-PII Hotmart cols', 'Cloudflare D1 live'].map((chip) => (
                     <span key={chip} className="rounded-full bg-white/10 border border-white/10 px-3 py-1 font-medium text-gray-200 tnum">
                       {chip}
                     </span>
@@ -522,13 +522,50 @@ export function PresentationDeck() {
       case 7:
         return (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-7">
+              <ShotCard
+                shot={{
+                  src: '/presentation/09-geography.webp',
+                  alt: 'Geographic Sales Analysis screenshot showing Brazil 27-state bubble map and product affinity lift table',
+                  title: 'Geographic Sales Analysis (/geography)',
+                  caption: 'Offline IBGE-derived Brazil map, k>=5 neighborhoods, chi-square lift, and payment friction',
+                  route: '/geography',
+                }}
+                onZoom={setLightbox}
+              />
+            </div>
+            <div className="lg:col-span-5 space-y-3 text-xs">
+              <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Chi-Square Product x State Lift</div>
+                <div className="text-lg font-bold text-emerald-950 mt-1 tnum">chi2 = 80.4 (df=21, p &lt; 0.001)</div>
+                <p className="text-emerald-900/90 mt-1 leading-relaxed">
+                  BA -&gt; Course B (<strong>1.75x</strong>), RJ -&gt; Upgrade (<strong>1.53x</strong>), DF -&gt; Course B (<strong>1.51x</strong>), RS -&gt; Reading Club 02 (<strong>1.24x</strong>).
+                </p>
+              </div>
+              <div className="rounded-2xl bg-[#121212] text-[#E4E4E7] p-4 border border-[#242428]">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[#D4F84F]">Payment Friction &amp; Bundles</div>
+                <div className="text-base font-bold text-white mt-1 tnum">50.6% Installments Overdue | 591 pairs</div>
+                <p className="text-gray-300 mt-1 leading-relaxed">
+                  Bank Slip confirms in 5,299 min (~3.7 days) vs Card 0.02 min. Top co-purchase: Course A + Reading Club 02 (591 buyer-days).
+                </p>
+              </div>
+              <div className="rounded-2xl bg-amber-50 border border-amber-200 p-3.5 text-amber-950 leading-relaxed">
+                <strong>Guardrail:</strong> Meta Ads lacks state/product columns, so lifts are Hotmart-grounded ad hypotheses. 2,352 of 2,892 rare neighborhoods (&lt;5 orders) are masked.
+              </div>
+            </div>
+          </div>
+        );
+
+      case 8:
+        return (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <div className="lg:col-span-6">
               <ShotCard
                 shot={{
                   src: '/presentation/03-activity.webp',
-                  alt: 'Activity and Data Hygiene screen with 365-day coverage strip and validation audit logs',
+                  alt: 'Activity and Data Hygiene screen with 365-day coverage strip and raw vs cleaned geography showcase',
                   title: 'Activity & Data Hygiene Screen',
-                  caption: '365-day EKG, validation rings, and SHA-256 audit log',
+                  caption: '365-day EKG, validation rings, geo cleaning toggle, and SHA-256 log',
                   route: '/activity',
                 }}
                 onZoom={setLightbox}
@@ -543,10 +580,10 @@ export function PresentationDeck() {
                     190 rows had negative Content Interactions. Only that cell is nulled, preserving 780,003 visits, 29.4M views, and 182,752 link clicks.
                   </p>
                 </div>
-                <div className="rounded-2xl bg-white border border-gray-200 p-4">
-                  <div className="font-bold text-gray-900">186 lagged Meta sales</div>
-                  <p className="text-gray-600 mt-1 leading-relaxed">
-                    Meta recorded 186 purchases on rows with zero same-day spend, showing delayed conversion attribution inside ad platforms.
+                <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4">
+                  <div className="font-bold text-emerald-950">City hygiene (931 &rarr; 887)</div>
+                  <p className="text-emerald-900/90 mt-1 leading-relaxed">
+                    250 case/space trims, 66 neighborhoods moved out of City, 11 typos fixed, 2 corrupt intl rows flagged, and 20 negative Col L bumps surfaced.
                   </p>
                 </div>
               </div>
@@ -554,7 +591,7 @@ export function PresentationDeck() {
           </div>
         );
 
-      case 8:
+      case 9:
         return (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             <div className="lg:col-span-5">
@@ -605,7 +642,7 @@ export function PresentationDeck() {
           </div>
         );
 
-      case 9:
+      case 10:
         return (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <ShotCard
@@ -664,7 +701,7 @@ export function PresentationDeck() {
           </div>
         );
 
-      case 10:
+      case 11:
         return (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             <div className="lg:col-span-7 rounded-2xl border border-gray-200 bg-white p-5 space-y-3">
@@ -692,16 +729,16 @@ export function PresentationDeck() {
                 Honest Limits &amp; Future Work
               </div>
               <ul className="space-y-2.5 text-amber-950/90 leading-relaxed list-disc pl-4">
-                <li><strong>No person-level linkage:</strong> Without shared buyer IDs, Meta and Hotmart stay compared at period grain only.</li>
-                <li><strong>No email calendar data yet:</strong> Adding ActiveCampaign exports would explain scheduled launch surges like June 9.</li>
-                <li><strong>Single-team local hosting:</strong> SQLite fits this capstone demo cleanly; multi-tenant hosting would move to Postgres and SSO.</li>
-                <li><strong>Read-only recommendations:</strong> No automated ad-spend editing is performed, keeping budget decisions human-reviewed.</li>
+                <li><strong>No Meta geo/product breakdown:</strong> Regional lifts come strictly from Hotmart and are framed as ad hypotheses.</li>
+                <li><strong>Column L is estimated residual:</strong> Formula (H*0.918)-2-K creates 20 negative R$1 rows; USD K is isolated from BRL L.</li>
+                <li><strong>Affiliate skew:</strong> Affiliate_0001 holds 99.84% of orders (9,876 / 9,892); Affiliate_0002 has 16 rows.</li>
+                <li><strong>No person-level linkage or email calendar:</strong> Planned launches like June 9 still need ActiveCampaign exports.</li>
               </ul>
             </div>
           </div>
         );
 
-      case 11:
+      case 12:
       default:
         return (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">

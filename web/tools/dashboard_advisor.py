@@ -8,7 +8,7 @@ from collections import Counter, defaultdict
 
 import httpx
 
-from .dashboard_data import query_enrichment, query_issues, query_summary
+from .dashboard_data import query_enrichment, query_geography, query_issues, query_summary
 from .dashboard_ml import compute_ml_suite
 
 MCP_TOOLS = [
@@ -781,6 +781,95 @@ def _build_knowledge_corpus(summary: dict, ml: dict, period_label: str) -> list[
                 }
             )
 
+    geo = query_geography()
+    if geo.get("available"):
+        aff = geo.get("affinity", {})
+        top_hyps = aff.get("top_hypotheses", [])
+        if top_hyps:
+            hyp_txt = "; ".join(f"{h['state']} over-indexes on {h['product_label']} ({h['lift']}x)" for h in top_hyps[:4])
+            docs.append(
+                {
+                    "search_text": "state region geography map city brazil sp rj df ba rs mg sc product target ads course a course b upgrade reading club chi square lift",
+                    "answer": {
+                        "observation": (
+                            f"Across top 8 Brazilian states and 4 products (n={aff.get('sample_size', 0):,}), Chi-square is "
+                            f"{aff.get('chi_square', 0)} (df={aff.get('df', 0)}, p < 0.001). Key lifts: {hyp_txt}."
+                        ),
+                        "evidence": [
+                            {"metric": "chi_square_state_product", "value": aff.get("chi_square", 0), "period": "2025 BRL", "source": "hotmart_sales"},
+                            {"metric": "top_state_lift", "value": f"{top_hyps[0]['state']} -> {top_hyps[0]['product_label']} ({top_hyps[0]['lift']}x)", "period": "2025 BRL", "source": "hotmart_sales"},
+                        ],
+                        "recommendation": "Test regional ad creative hypotheses on the Geography map, while noting Meta Ads lacks regional breakdown.",
+                        "confidence": "medium",
+                        "limitations": [aff.get("caveat", STANDARD_LIMITATION)],
+                        "actions": [{"label": "Open Geography Map", "kind": "navigate", "target": "/geography"}],
+                    },
+                }
+            )
+        pfric = geo.get("payment_friction", [])
+        inst = next((p for p in pfric if p["payment_type"] == "Hotmart Installments"), None)
+        slip = next((p for p in pfric if p["payment_type"] == "Bank Slip"), None)
+        if inst:
+            docs.append(
+                {
+                    "search_text": "payment method installments pix bank slip boleto credit card latency confirmation delay overdue recovery",
+                    "answer": {
+                        "observation": (
+                            f"Hotmart Installments carry {inst['overdue_pct']}% overdue rate ({inst['overdue']:,} overdue, R${inst['overdue_brl']:,.2f}). "
+                            + (f"Bank Slip takes {slip['median_confirm_min']:,.0f} min median (~{slip['median_confirm_min']/1440:.1f} days) to confirm." if slip else "")
+                        ),
+                        "evidence": [
+                            {"metric": "installments_overdue_brl", "value": inst["overdue_brl"], "period": "2025 BRL", "source": "hotmart_sales"},
+                            {"metric": "installments_overdue_pct", "value": inst["overdue_pct"], "period": "2025 BRL", "source": "hotmart_sales"},
+                        ],
+                        "recommendation": "Separate Hotmart Installments reminders from instant Pix/Card checkout messaging.",
+                        "confidence": "high",
+                        "limitations": ["Overdue attempts are excluded from settled revenue totals."],
+                        "actions": [{"label": "Open Geography & Payment", "kind": "navigate", "target": "/geography"}],
+                    },
+                }
+            )
+        bundles = geo.get("bundles", [])
+        if bundles:
+            b0 = bundles[0]
+            docs.append(
+                {
+                    "search_text": "bundle order bump co purchase same day reading club upgrade cross sell",
+                    "answer": {
+                        "observation": (
+                            f"Top same-day co-purchase pair: {b0['label_a']} + {b0['label_b']} ({b0['co_purchase_days']} buyer-days). "
+                            "Pairs are aggregated in memory during extraction so zero buyer IDs enter SQLite."
+                        ),
+                        "evidence": [
+                            {"metric": "top_bundle_days", "value": b0["co_purchase_days"], "period": "2025 completed", "source": "hotmart_sales"},
+                        ],
+                        "recommendation": "Feature Reading Club 02 as a low-friction checkout bump on Course A.",
+                        "confidence": "high",
+                        "limitations": ["Same-day co-purchase reflects timing proximity, not guaranteed causal uplift."],
+                        "actions": [{"label": "Explore Bundles", "kind": "navigate", "target": "/geography"}],
+                    },
+                }
+            )
+        docs.append(
+            {
+                "search_text": "coproducer producer split formula column l negative residual usd brl affiliate k anonymity neighborhood",
+                "answer": {
+                    "observation": (
+                        "Estimated Coproducer Residual (column L) uses (H*0.918)-2-K on BRL rows and (R*0.918)-2-P on FX rows, "
+                        "yielding R$769,100.25 BRL est. on completed BRL (20 negative rows on R$1 bumps). USD Producer K ($2,959.07) is never added to BRL L (R$9,824.90)."
+                    ),
+                    "evidence": [
+                        {"metric": "producer_brl", "value": 1479525.56, "period": "2025 BRL", "source": "hotmart_sales"},
+                        {"metric": "coproducer_est_brl", "value": 769100.25, "period": "2025 BRL", "source": "hotmart_sales"},
+                    ],
+                    "recommendation": "Treat column L as an estimated residual until confirmed against official Hotmart settlement statements.",
+                    "confidence": "high",
+                    "limitations": ["81.3% of neighborhoods (<5 orders) are suppressed to protect privacy."],
+                    "actions": [{"label": "Inspect SQL Lineage", "kind": "lineage", "target": "hotmart_geo_and_coprod"}],
+                },
+            }
+        )
+
     return docs
 
 
@@ -908,6 +997,8 @@ def _actions_for_query(question: str, observation: str) -> list[dict]:
         actions.append({"label": "Open ML Lab", "kind": "navigate", "target": "/advisors"})
     if any(k in combined for k in ("quarantine", "instagram", "negative")):
         actions.append({"label": "Open Activity EKG", "kind": "navigate", "target": "/activity"})
+    if any(k in combined for k in ("state", "region", "city", "geography", "map", "coproducer", "bundle", "installment")):
+        actions.append({"label": "Open Geography Map", "kind": "navigate", "target": "/geography"})
     if any(k in combined for k in ("merge", "usd", "roas", "sql", "lineage")):
         actions.append({"label": "Inspect SQL Lineage", "kind": "lineage", "target": "hotmart_brl"})
     return actions[:2]

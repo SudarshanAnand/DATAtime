@@ -6,6 +6,7 @@ import { Activity as ActivityIcon, Target } from 'lucide-react';
 import { ActivityGoalsCard } from '../components/activity/ActivityGoalsCard';
 import { ActivityTimeline } from '../components/activity/ActivityTimeline';
 import { DataCompletenessEkg } from '../components/activity/DataCompletenessEkg';
+import { GeoCleaningShowcase } from '../components/activity/GeoCleaningShowcase';
 import { EmptyState } from '../components/ui/EmptyState';
 import { useDashboardData } from '../data/DashboardDataContext';
 
@@ -64,6 +65,7 @@ export function Activity() {
             />
             <ActivityTimeline imports={summary?.imports ?? []} issues={summary?.recent_issues ?? []} />
           </div>
+          <GeoCleaningShowcase />
         </>
       )}
     </motion.div>
