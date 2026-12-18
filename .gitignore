@@ -1,0 +1,34 @@
+# Local runtime databases and team credentials (never commit)
+.memory/
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+
+# Dependencies & build artifacts
+node_modules/
+.next/
+out/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Python virtual environments & cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Environment variables & secrets
+.env
+.env*
+!.env.example
+!web/.env.example
+
+# OS & logs
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

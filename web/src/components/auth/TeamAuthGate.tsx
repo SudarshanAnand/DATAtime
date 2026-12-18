@@ -1,0 +1,291 @@
+'use client';
+
+import React, { useId, useState } from 'react';
+import { motion } from 'motion/react';
+import { Eye, EyeOff, Lock, ShieldCheck, Target, Users, ArrowRight } from 'lucide-react';
+import {
+  loginExaminerPreview,
+  loginTeamMember,
+  setupTeamPassphrase,
+  type TeamMember,
+} from '../../data/dashboardApi';
+import { useDashboardData } from '../../data/DashboardDataContext';
+import { cn } from '../../lib/utils';
+
+const FALLBACK_TEAM: TeamMember[] = [
+  {
+    username: 'victor',
+    full_name: 'Victor Goncalves De Antoni',
+    bits_id: '2023EB03277',
+    role: 'Data & Pipeline Lead',
+    initials: 'VD',
+    can_import: true,
+  },
+  {
+    username: 'sruti',
+    full_name: 'Sruti Ranjan Samanta Roy',
+    bits_id: '2023EB03024',
+    role: 'Backend & QA Lead',
+    initials: 'SR',
+    can_import: true,
+  },
+  {
+    username: 'sudarshan',
+    full_name: 'Sudarshan',
+    bits_id: '2023EBCS094',
+    role: 'Frontend, AI & Architecture Lead',
+    initials: 'SU',
+    can_import: true,
+  },
+];
+
+export function TeamAuthGate() {
+  const { session, refreshSession } = useDashboardData();
+  const [selectedUser, setSelectedUser] = useState('sudarshan');
+  const [password, setPassword] = useState('');
+  const [confirmPw, setConfirmPw] = useState('');
+  const [showPw, setShowPw] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const pwId = useId();
+  const confirmId = useId();
+  const teamMembers = (session?.team_roster ?? []).filter((m) => m.can_import);
+  const roster = teamMembers.length > 0 ? teamMembers : FALLBACK_TEAM;
+  const needsSetup = Boolean(session?.needs_setup);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (needsSetup && password !== confirmPw) {
+      setError('Passphrases do not match.');
+      return;
+    }
+    setBusy(true);
+    try {
+      if (needsSetup) {
+        await setupTeamPassphrase(selectedUser, password);
+      } else {
+        await loginTeamMember(selectedUser, password);
+      }
+      setPassword('');
+      setConfirmPw('');
+      await refreshSession();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Authentication failed.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleExaminer = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await loginExaminerPreview();
+      await refreshSession();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not enter Examiner mode.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F7F7F9] flex items-center justify-center p-4 sm:p-8">
+      <motion.div
+        initial={{ opacity: 0, y: 14, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.35, ease: [0.25, 1, 0.5, 1] }}
+        className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 rounded-[32px] bg-white shadow-xl border border-gray-200/80 overflow-hidden"
+      >
+        {/* Left Dark Studio Info Panel */}
+        <div className="lg:col-span-5 bg-[#121212] text-[#E4E4E7] p-7 sm:p-9 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center gap-3 mb-7">
+              <div className="relative w-10 h-10 rounded-xl bg-gray-900 border border-white/10 flex items-center justify-center overflow-hidden">
+                <div className="absolute top-0 right-0 w-5 h-5 bg-[#D4F84F] rounded-bl-full opacity-90" />
+                <div className="absolute bottom-0 left-0 w-5 h-5 bg-[#BDB2FA] rounded-tr-full opacity-90" />
+                <Target className="w-5 h-5 text-white z-10" strokeWidth={2.5} aria-hidden="true" />
+              </div>
+              <div>
+                <div className="font-bold text-xl tracking-tight text-white">
+                  Datatime<span className="text-[#BDB2FA]">.</span>
+                </div>
+                <div className="text-[10px] font-semibold tracking-[0.2em] text-gray-400 uppercase">
+                  BITS Pilani Capstone
+                </div>
+              </div>
+            </div>
+
+            <h1 className="text-2xl font-semibold text-white tracking-tight mb-3">
+              BSc Computer Science &amp; AI Workspace
+            </h1>
+            <p className="text-xs text-gray-300 leading-relaxed mb-6">
+              Omnichannel marketing and settlement analytics with salted scrypt authentication, role separation, local explainable ML, and SQLite audit provenance.
+            </p>
+
+            <div className="space-y-2.5 text-xs">
+              <div className="flex items-center gap-2 text-[#D4F84F] font-semibold">
+                <Users className="w-4 h-4" aria-hidden="true" />
+                Project Team (Academic Year 2026-2027)
+              </div>
+              <ul className="space-y-2 text-gray-300">
+                {roster.map((m) => (
+                  <li key={m.username} className="flex items-center justify-between bg-white/5 rounded-xl px-3 py-2">
+                    <span className="font-medium text-white">{m.full_name}</span>
+                    <span className="font-mono text-[11px] text-gray-400">{m.bits_id}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div className="mt-8 pt-5 border-t border-white/10 text-[11px] text-gray-400">
+            Supervisor: <strong className="text-gray-200">Vamsi Bandi</strong> · All credentials remain hashed locally inside <code>account.sqlite</code>.
+          </div>
+        </div>
+
+        {/* Right Sign-In / First-Time Team Setup Form */}
+        <div className="lg:col-span-7 p-7 sm:p-10 flex flex-col justify-center">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-violet-700 mb-2">
+            <Lock className="w-4 h-4" aria-hidden="true" />
+            {needsSetup ? 'First-Time Team Setup' : 'Team Member Sign-In'}
+          </div>
+          <h2 className="text-2xl font-semibold text-gray-900 tracking-tight mb-1.5">
+            {needsSetup ? 'Set Shared Team Passphrase' : 'Select Teammate & Sign In'}
+          </h2>
+          <p className="text-xs text-gray-500 mb-6">
+            {needsSetup
+              ? 'Create one shared passphrase for Victor, Sruti, and Sudarshan. You only set this once; it stays saved inside account.sqlite after signing out.'
+              : 'Select which teammate is operating this session so CSV imports and changes are attributed in Activity.'}
+          </p>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <fieldset>
+              <legend className="text-xs font-semibold text-gray-700 mb-2">Active Team Member</legend>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                {roster.map((m) => {
+                  const active = selectedUser === m.username;
+                  return (
+                    <button
+                      key={m.username}
+                      type="button"
+                      onClick={() => setSelectedUser(m.username)}
+                      aria-pressed={active}
+                      className={cn(
+                        'text-left p-3 rounded-2xl border transition-all',
+                        active
+                          ? 'bg-gray-900 text-white border-gray-900 shadow-sm'
+                          : 'bg-gray-50 text-gray-800 border-gray-200 hover:bg-gray-100',
+                      )}
+                    >
+                      <div className="flex items-center justify-between mb-1">
+                        <span
+                          className={cn(
+                            'w-7 h-7 rounded-full text-[11px] font-bold flex items-center justify-center',
+                            active ? 'bg-[#D4F84F] text-gray-900' : 'bg-[#1D1F38] text-white',
+                          )}
+                        >
+                          {m.initials}
+                        </span>
+                        <span className={cn('text-[10px] font-mono', active ? 'text-gray-300' : 'text-gray-500')}>
+                          {m.bits_id}
+                        </span>
+                      </div>
+                      <div className="text-xs font-semibold leading-tight truncate">{m.full_name}</div>
+                      <div className={cn('text-[10px] mt-0.5 truncate', active ? 'text-gray-300' : 'text-gray-500')}>
+                        {m.role}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+
+            <div>
+              <label htmlFor={pwId} className="block text-xs font-semibold text-gray-700 mb-1.5">
+                {needsSetup ? 'Create Shared Team Passphrase' : 'Shared Team Passphrase'}
+              </label>
+              <div className="relative">
+                <input
+                  id={pwId}
+                  name="password"
+                  type={showPw ? 'text' : 'password'}
+                  autoComplete={needsSetup ? 'new-password' : 'current-password'}
+                  required
+                  minLength={4}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Minimum 4 characters"
+                  className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 pr-11 text-sm text-gray-900"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPw((v) => !v)}
+                  aria-label={showPw ? 'Hide passphrase' : 'Show passphrase'}
+                  aria-pressed={showPw}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center text-gray-500 hover:bg-gray-100"
+                >
+                  {showPw ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
+                </button>
+              </div>
+            </div>
+
+            {needsSetup && (
+              <div>
+                <label htmlFor={confirmId} className="block text-xs font-semibold text-gray-700 mb-1.5">
+                  Confirm Team Passphrase
+                </label>
+                <input
+                  id={confirmId}
+                  name="confirm_password"
+                  type={showPw ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  required
+                  minLength={4}
+                  value={confirmPw}
+                  onChange={(e) => setConfirmPw(e.target.value)}
+                  placeholder="Re-enter shared passphrase"
+                  className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900"
+                />
+              </div>
+            )}
+
+            <div aria-live="polite">
+              {error && (
+                <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800">
+                  {error}
+                </div>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              disabled={busy || !password}
+              className="btn-press w-full py-3 rounded-xl bg-gray-900 text-white text-sm font-semibold hover:bg-gray-800 disabled:opacity-50 flex items-center justify-center gap-2"
+            >
+              <span>{busy ? 'Authenticating…' : needsSetup ? 'Initialize Team & Enter Workspace' : 'Sign In as Selected Member'}</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </form>
+
+          <div className="mt-5 pt-5 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="text-xs text-gray-500">
+              Reviewing for evaluation? Enter read-only mode without write privileges:
+            </div>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void handleExaminer()}
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-gray-300 bg-white text-xs font-semibold text-gray-800 hover:bg-gray-50 shrink-0"
+            >
+              <ShieldCheck className="w-4 h-4 text-violet-700" aria-hidden="true" />
+              Examiner Preview (Read-Only)
+            </button>
+          </div>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
