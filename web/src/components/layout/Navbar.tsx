@@ -141,7 +141,9 @@ export function Navbar({
         <LayoutGroup id="primary-nav">
           <nav aria-label="Primary" className="hidden lg:flex items-center gap-1 bg-gray-100/80 p-1 rounded-full border border-gray-200/70 shadow-sm">
             {navItems.map((item) => {
-              const active = pathname === item.path;
+              const current = (pathname || '/').replace(/\/+$/, '') || '/';
+              const target = item.path.replace(/\/+$/, '') || '/';
+              const active = current === target;
               return (
                 <Link
                   key={item.name}
@@ -458,18 +460,20 @@ export function Navbar({
         </div>
       </header>
 
-      <nav aria-label="Mobile primary" className="print:hidden lg:hidden bg-white border-b border-gray-100 px-4 py-2.5 overflow-x-auto">
-        <div className="flex min-w-max items-center justify-between gap-3">
-          <div className="flex items-center gap-1 bg-gray-100/80 p-1 rounded-full border border-gray-200/70">
+      <nav aria-label="Mobile primary" className="print:hidden lg:hidden bg-white border-b border-gray-100 px-3 py-2 space-y-2">
+        <div className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex w-max min-w-full items-center justify-between gap-0.5 bg-gray-100/80 p-1 rounded-full border border-gray-200/70">
             {navItems.map((item) => {
-              const active = pathname === item.path;
+              const current = (pathname || '/').replace(/\/+$/, '') || '/';
+              const target = item.path.replace(/\/+$/, '') || '/';
+              const active = current === target;
               return (
                 <Link
                   key={item.name}
                   href={item.path}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'px-3.5 py-1 rounded-full text-sm font-medium transition-colors',
+                    'px-3 py-1.5 rounded-full text-xs font-medium transition-colors whitespace-nowrap',
                     active ? 'bg-gray-900 text-white shadow-sm' : 'text-gray-600 hover:text-gray-900',
                   )}
                 >
@@ -478,30 +482,31 @@ export function Navbar({
               );
             })}
           </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onOpenPalette}
-              className="px-2.5 py-1 rounded-full bg-gray-100 text-xs font-semibold text-gray-700"
-            >
-              Tour
-            </button>
-            <div role="group" aria-label="Mobile currency filter" className="flex sm:hidden items-center bg-gray-100 p-0.5 rounded-full">
-              {currencies.map((cur) => (
-                <button
-                  key={cur}
-                  type="button"
-                  aria-pressed={currencyFilter === cur}
-                  onClick={() => void setCurrencyFilter(cur)}
-                  className={cn(
-                    'px-2.5 py-1 rounded-full text-xs font-semibold',
-                    currencyFilter === cur ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600',
-                  )}
-                >
-                  {cur === 'ALL' ? 'All' : cur}
-                </button>
-              ))}
-            </div>
+        </div>
+        <div className="flex sm:hidden items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={onOpenPalette}
+            className="min-h-[34px] px-3 py-1.5 rounded-full bg-gray-100 text-xs font-semibold text-gray-700 inline-flex items-center gap-1.5"
+          >
+            <Search className="w-3.5 h-3.5 text-gray-500" aria-hidden="true" />
+            <span>Viva Tour</span>
+          </button>
+          <div role="group" aria-label="Mobile currency filter" className="flex items-center bg-gray-100 p-0.5 rounded-full">
+            {currencies.map((cur) => (
+              <button
+                key={cur}
+                type="button"
+                aria-pressed={currencyFilter === cur}
+                onClick={() => void setCurrencyFilter(cur)}
+                className={cn(
+                  'min-h-[30px] px-3 py-1 rounded-full text-xs font-semibold',
+                  currencyFilter === cur ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600',
+                )}
+              >
+                {cur === 'ALL' ? 'All' : cur}
+              </button>
+            ))}
           </div>
         </div>
       </nav>

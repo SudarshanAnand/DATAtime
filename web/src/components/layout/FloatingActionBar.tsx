@@ -164,7 +164,7 @@ export function FloatingActionBar() {
   };
 
   return (
-    <div className="fixed bottom-5 right-4 sm:right-8 z-50 flex flex-col items-end gap-3 w-[min(460px,calc(100vw-2rem))] pointer-events-none">
+    <div className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] right-4 sm:right-8 z-50 flex flex-col items-end gap-3 w-[min(460px,calc(100vw-2rem))] pointer-events-none">
       <AnimatePresence>
         {isExpanded && (
           <motion.section
@@ -308,12 +308,15 @@ export function FloatingActionBar() {
         )}
       </AnimatePresence>
 
-      <div className="w-full flex justify-end pointer-events-auto">
+      <div className="w-full flex justify-end pointer-events-none">
         {!isExpanded ? (
           <button
             type="button"
-            onClick={() => setIsExpanded(true)}
-            className="btn-press w-14 h-14 bg-[#18181B] rounded-full flex items-center justify-center shadow-2xl ring-1 ring-white/15 hover:bg-[#242429] relative"
+            onClick={() => {
+              window.dispatchEvent(new Event('datatime:assistant-open'));
+              setIsExpanded(true);
+            }}
+            className="pointer-events-auto btn-press w-14 h-14 bg-[#18181B] rounded-full flex items-center justify-center shadow-2xl ring-1 ring-white/15 hover:bg-[#242429] relative"
             aria-label="Open grounded analytical assistant"
             title="Ask Grounded Analyst"
           >
@@ -326,7 +329,7 @@ export function FloatingActionBar() {
               e.preventDefault();
               void runQuery(question);
             }}
-            className="w-full bg-[#18181B] rounded-full p-2 flex items-center shadow-2xl ring-1 ring-white/15"
+            className="pointer-events-auto w-full bg-[#18181B] rounded-full p-2 flex items-center shadow-2xl ring-1 ring-white/15"
           >
             <button
               type="button"
@@ -347,8 +350,8 @@ export function FloatingActionBar() {
               onKeyDown={(e) => {
                 if (e.nativeEvent.isComposing) return;
               }}
-              placeholder="Say hi, or ask about May, paydays, Pareto, overdue..."
-              className="flex-1 min-w-0 bg-transparent border-none outline-none text-white px-3 placeholder:text-gray-400 text-sm"
+              placeholder="Ask May, paydays, Pareto..."
+              className="flex-1 min-w-0 bg-transparent border-none outline-none text-white px-3 placeholder:text-gray-400 text-base sm:text-sm"
             />
             <button
               type="submit"

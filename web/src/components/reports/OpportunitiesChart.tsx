@@ -84,7 +84,8 @@ export const OpportunitiesChart = () => {
       </div>
 
       {/* Collision-Free Interactive Chart */}
-      <div className="flex-1 min-h-[260px] rounded-2xl border border-gray-100 bg-gray-50/40 p-5 flex flex-col justify-between">
+      <div className="flex-1 min-w-0 min-h-[260px] rounded-2xl border border-gray-100 bg-gray-50/40 p-4 sm:p-5 overflow-x-auto">
+        <div className="min-w-[420px] sm:min-w-0 flex flex-col justify-between">
         <div className="relative h-[200px] w-full">
           <motion.svg
             key={series}
@@ -133,11 +134,12 @@ export const OpportunitiesChart = () => {
               key={m.key}
               type="button"
               onClick={() => setSelectedIdx(idx)}
-              className={cn('px-1 rounded', idx === safeIdx ? 'font-bold text-gray-900' : 'text-gray-500')}
+              className={cn('px-1 rounded shrink-0', idx === safeIdx ? 'font-bold text-gray-900' : 'text-gray-500')}
             >
               {m.label}
             </button>
           ))}
+        </div>
         </div>
       </div>
     </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Plus, Banknote, Globe2, Sparkles, Database } from 'lucide-react';
 import { AdsPerformanceCards } from '../components/dashboard/AdsPerformanceCards';
@@ -17,6 +17,19 @@ export function Overview() {
   const { summary, loading, error, currencyFilter, openLineage } = useDashboardData();
   const [showImportHelp, setShowImportHelp] = useState(false);
   const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    const closeHelp = () => setShowImportHelp(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowImportHelp(false);
+    };
+    window.addEventListener('datatime:assistant-open', closeHelp);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('datatime:assistant-open', closeHelp);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, []);
 
   const meta = sourceRow(summary, 'meta', 'BRL');
   const hmBrl = sourceRow(summary, 'hotmart_sales', 'BRL');
@@ -194,7 +207,7 @@ export function Overview() {
       <button
         type="button"
         onClick={() => setShowImportHelp((value) => !value)}
-        className="fixed bottom-5 left-4 sm:left-auto sm:right-8 sm:bottom-24 w-12 h-12 bg-[#BDB2FA] hover:bg-[#a69af0] text-gray-900 rounded-full shadow-lg flex items-center justify-center transition-transform hover:scale-105 z-40"
+        className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] left-4 sm:left-auto sm:right-8 sm:bottom-24 w-12 h-12 bg-[#BDB2FA] hover:bg-[#a69af0] text-gray-900 rounded-full shadow-lg flex items-center justify-center transition-transform hover:scale-105 z-40"
         title="Data definitions & local CLI info"
         aria-label="Toggle data definitions help"
         aria-expanded={showImportHelp}
@@ -202,7 +215,11 @@ export function Overview() {
         <Plus className="w-5 h-5" aria-hidden="true" />
       </button>
       {showImportHelp && (
-        <div className="fixed bottom-20 left-4 sm:left-auto sm:right-8 sm:bottom-40 z-40 max-w-xs rounded-2xl bg-white p-4 text-xs text-gray-700 shadow-xl border border-gray-200 space-y-1.5">
+        <div
+          role="dialog"
+          aria-label="Accounting and grain rules"
+          className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] left-4 sm:left-auto sm:right-8 sm:bottom-40 z-40 w-[min(20rem,calc(100vw-2rem))] rounded-2xl bg-white p-4 text-xs text-gray-700 shadow-xl border border-gray-200 space-y-1.5"
+        >
           <div className="font-bold text-gray-900">Accounting &amp; Grain Rules</div>
           <p>Meta attributed value and Hotmart settlements are never summed together.</p>
           <p>Use <strong>Import CSV</strong> in the top bar to validate &amp; replace a single source safely.</p>

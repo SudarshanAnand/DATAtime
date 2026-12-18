@@ -43,7 +43,7 @@ export function DataCompletenessEkg({
           </p>
         </div>
 
-        <div className="rounded-xl bg-gray-50 border border-gray-200 px-3.5 py-2 text-xs text-gray-700 min-w-[260px] tnum">
+        <div className="rounded-xl bg-gray-50 border border-gray-200 px-3.5 py-2 text-xs text-gray-700 w-full sm:w-auto sm:min-w-[260px] tnum">
           {hovered ? (
             <div className="flex flex-wrap gap-2.5">
               <strong className="text-gray-900">{hovered.day}</strong>
@@ -52,7 +52,7 @@ export function DataCompletenessEkg({
               <span>Hotmart: {hovered.hotmart}</span>
             </div>
           ) : (
-            <span className="text-gray-500">Hover any vertical slice to inspect a calendar date</span>
+            <span className="text-gray-500">Hover or tap a vertical slice to inspect a calendar date</span>
           )}
         </div>
       </div>
@@ -82,13 +82,14 @@ export function DataCompletenessEkg({
               <span className="font-semibold text-gray-800">{track.label}</span>
               <span className="text-gray-500 tnum">{track.summary}</span>
             </div>
-            <div className="flex h-4 w-full rounded-md overflow-hidden gap-px bg-gray-100">
+            <div className="flex h-5 sm:h-4 w-full rounded-md overflow-hidden gap-0 sm:gap-px bg-gray-100">
               {days.map((day) => (
                 <div
                   key={`${track.key}-${day.day}`}
                   onMouseEnter={() => setHovered(day)}
+                  onClick={() => setHovered(day)}
                   title={`${day.day} (${track.label}): ${day[track.key]}`}
-                  className={cn('flex-1 h-full transition-opacity hover:opacity-75', colorMap[day[track.key]])}
+                  className={cn('flex-1 min-w-0 h-full transition-opacity hover:opacity-75', colorMap[day[track.key]])}
                 />
               ))}
             </div>

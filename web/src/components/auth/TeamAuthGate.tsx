@@ -93,15 +93,43 @@ export function TeamAuthGate() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F7F9] flex items-center justify-center p-4 sm:p-8">
+    <div className="min-h-screen bg-[#F7F7F9] flex items-center justify-center p-3 sm:p-8">
       <motion.div
         initial={{ opacity: 0, y: 14, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.35, ease: [0.25, 1, 0.5, 1] }}
-        className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 rounded-[32px] bg-white shadow-xl border border-gray-200/80 overflow-hidden"
+        className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 rounded-[24px] sm:rounded-[32px] bg-white shadow-xl border border-gray-200/80 overflow-hidden"
       >
-        {/* Left Dark Studio Info Panel */}
-        <div className="lg:col-span-5 bg-[#121212] text-[#E4E4E7] p-7 sm:p-9 flex flex-col justify-between">
+        {/* Compact Mobile Brand Bar (hidden on lg+ desktop) */}
+        <div className="lg:hidden bg-[#121212] text-[#E4E4E7] px-5 py-3.5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="relative w-8 h-8 rounded-lg bg-gray-900 border border-white/10 flex items-center justify-center overflow-hidden shrink-0">
+              <div className="absolute top-0 right-0 w-4 h-4 bg-[#D4F84F] rounded-bl-full opacity-90" />
+              <div className="absolute bottom-0 left-0 w-4 h-4 bg-[#BDB2FA] rounded-tr-full opacity-90" />
+              <Target className="w-4 h-4 text-white z-10" strokeWidth={2.5} aria-hidden="true" />
+            </div>
+            <div className="min-w-0">
+              <div className="font-bold text-base tracking-tight text-white leading-none">
+                DATAtime<span className="text-[#BDB2FA]">.</span>
+              </div>
+              <div className="text-[9px] font-semibold tracking-[0.16em] text-gray-400 uppercase mt-0.5 truncate">
+                BITS Pilani Capstone
+              </div>
+            </div>
+          </div>
+          <a
+            href={GITHUB_REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="View DATAtime source code on GitHub"
+            className="w-10 h-10 rounded-full border border-white/15 bg-white/5 flex items-center justify-center text-gray-200 hover:bg-white/15 shrink-0"
+          >
+            <GitHubMark className="w-4 h-4" />
+          </a>
+        </div>
+
+        {/* Left Dark Studio Info Panel (desktop lg+ only; mobile shows compact footer below form) */}
+        <div className="hidden lg:flex lg:col-span-5 bg-[#121212] text-[#E4E4E7] p-7 sm:p-9 flex-col justify-between">
           <div>
             <div className="flex items-center gap-3 mb-7">
               <div className="relative w-10 h-10 rounded-xl bg-gray-900 border border-white/10 flex items-center justify-center overflow-hidden">
@@ -159,21 +187,21 @@ export function TeamAuthGate() {
         </div>
 
         {/* Right Sign-In / First-Time Team Setup Form */}
-        <div className="lg:col-span-7 p-7 sm:p-10 flex flex-col justify-center">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-violet-700 mb-2">
-            <Lock className="w-4 h-4" aria-hidden="true" />
+        <div className="lg:col-span-7 p-5 sm:p-8 lg:p-10 flex flex-col justify-center">
+          <div className="flex items-center gap-2 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-violet-700 mb-1.5 sm:mb-2">
+            <Lock className="w-3.5 h-3.5 sm:w-4 sm:h-4" aria-hidden="true" />
             {needsSetup ? 'First-Time Team Setup' : 'Team Member Sign-In'}
           </div>
-          <h2 className="text-2xl font-semibold text-gray-900 tracking-tight mb-1.5">
+          <h2 className="text-xl sm:text-2xl font-semibold text-gray-900 tracking-tight mb-1">
             {needsSetup ? 'Set Shared Team Passphrase' : 'Select Teammate & Sign In'}
           </h2>
-          <p className="text-xs text-gray-500 mb-6">
+          <p className="text-xs text-gray-500 mb-4 sm:mb-6 leading-relaxed">
             {needsSetup
               ? 'Create one shared passphrase for Victor, Sruti, and Sudarshan. You only set this once; it remains saved after signing out.'
               : 'Select which teammate is operating this session so CSV imports and changes are attributed in Activity.'}
           </p>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-3.5 sm:space-y-4">
             <input
               type="text"
               name="username"
@@ -186,9 +214,10 @@ export function TeamAuthGate() {
             />
             <fieldset>
               <legend className="text-xs font-semibold text-gray-700 mb-2">Active Team Member</legend>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
                 {roster.map((m) => {
                   const active = selectedUser === m.username;
+                  const shortName = m.full_name.split(' ')[0];
                   return (
                     <button
                       key={m.username}
@@ -196,13 +225,13 @@ export function TeamAuthGate() {
                       onClick={() => setSelectedUser(m.username)}
                       aria-pressed={active}
                       className={cn(
-                        'text-left p-3 rounded-2xl border transition-all flex flex-col justify-between',
+                        'text-center sm:text-left p-2.5 sm:p-3 rounded-2xl border transition-all flex flex-col items-center sm:items-stretch justify-between min-h-[68px] sm:min-h-0',
                         active
                           ? 'bg-gray-900 text-white border-gray-900 shadow-sm'
                           : 'bg-gray-50 text-gray-800 border-gray-200 hover:bg-gray-100',
                       )}
                     >
-                      <div className="flex items-center justify-between gap-2 mb-1.5 w-full">
+                      <div className="flex items-center justify-center sm:justify-between gap-2 mb-1 sm:mb-1.5 w-full">
                         <span
                           className={cn(
                             'w-7 h-7 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0',
@@ -211,12 +240,13 @@ export function TeamAuthGate() {
                         >
                           {m.initials}
                         </span>
-                        <span className={cn('text-[10px] font-mono whitespace-nowrap', active ? 'text-gray-300' : 'text-gray-500')}>
+                        <span className={cn('hidden sm:inline text-[10px] font-mono whitespace-nowrap', active ? 'text-gray-300' : 'text-gray-500')}>
                           {m.bits_id}
                         </span>
                       </div>
-                      <div className="text-xs font-semibold leading-snug">{m.full_name}</div>
-                      <div className={cn('text-[10px] mt-0.5 leading-snug', active ? 'text-gray-300' : 'text-gray-500')}>
+                      <div className="text-xs font-semibold leading-snug sm:hidden">{shortName}</div>
+                      <div className="hidden sm:block text-xs font-semibold leading-snug">{m.full_name}</div>
+                      <div className={cn('hidden sm:block text-[10px] mt-0.5 leading-snug', active ? 'text-gray-300' : 'text-gray-500')}>
                         {m.role}
                       </div>
                     </button>
@@ -240,14 +270,14 @@ export function TeamAuthGate() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Minimum 4 characters"
-                  className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 pr-11 text-sm text-gray-900"
+                  className="w-full min-h-[44px] rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 pr-12 text-base sm:text-sm text-gray-900"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPw((v) => !v)}
                   aria-label={showPw ? 'Hide passphrase' : 'Show passphrase'}
                   aria-pressed={showPw}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center text-gray-500 hover:bg-gray-100"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 rounded-lg flex items-center justify-center text-gray-500 hover:bg-gray-100"
                 >
                   {showPw ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
                 </button>
@@ -269,7 +299,7 @@ export function TeamAuthGate() {
                   value={confirmPw}
                   onChange={(e) => setConfirmPw(e.target.value)}
                   placeholder="Re-enter shared passphrase"
-                  className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900"
+                  className="w-full min-h-[44px] rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-base sm:text-sm text-gray-900"
                 />
               </div>
             )}
@@ -285,7 +315,7 @@ export function TeamAuthGate() {
             <button
               type="submit"
               disabled={busy || !password}
-              className="btn-press w-full py-3 rounded-xl bg-gray-900 text-white text-sm font-semibold hover:bg-gray-800 disabled:opacity-50 flex items-center justify-center gap-2"
+              className="btn-press w-full min-h-[46px] py-3 rounded-xl bg-gray-900 text-white text-sm font-semibold hover:bg-gray-800 disabled:opacity-50 flex items-center justify-center gap-2"
             >
               <span>{busy ? 'Authenticating…' : needsSetup ? 'Initialize Team & Enter Workspace' : 'Sign In as Selected Member'}</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -300,11 +330,16 @@ export function TeamAuthGate() {
               type="button"
               disabled={busy}
               onClick={() => void handleExaminer()}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-gray-300 bg-white text-xs font-semibold text-gray-800 hover:bg-gray-50 shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl border border-gray-300 bg-white text-xs font-semibold text-gray-800 hover:bg-gray-50 shrink-0"
             >
               <ShieldCheck className="w-4 h-4 text-violet-700" aria-hidden="true" />
               Examiner Preview (Read-Only)
             </button>
+          </div>
+
+          <div className="lg:hidden mt-4 pt-3.5 border-t border-gray-100 text-[11px] text-gray-500 flex flex-wrap items-center justify-between gap-2">
+            <span>Supervisor: <strong className="text-gray-700">Vamsi Bandi</strong></span>
+            <span>AY 2026-2027 &bull; Salted hash auth</span>
           </div>
         </div>
       </motion.div>

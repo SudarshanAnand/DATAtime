@@ -70,7 +70,7 @@ export const PerformanceTimeline = () => {
       </div>
 
       {/* Collision-Free Timeline Track */}
-      <div className="h-16 w-full rounded-full border border-gray-200 bg-white shadow-sm flex items-center overflow-hidden">
+      <div className="min-h-16 h-auto sm:h-16 w-full rounded-2xl sm:rounded-full border border-gray-200 bg-white shadow-sm flex items-stretch sm:items-center overflow-hidden">
         <button
           type="button"
           disabled={page <= 0}
@@ -79,12 +79,12 @@ export const PerformanceTimeline = () => {
             setActiveSegId(0);
           }}
           aria-label="Previous 6 days"
-          className="h-full w-12 sm:w-14 flex items-center justify-center border-r border-gray-100 text-gray-600 hover:bg-gray-50 disabled:opacity-30 shrink-0"
+          className="w-10 sm:w-14 min-h-[44px] sm:h-full flex items-center justify-center border-r border-gray-100 text-gray-600 hover:bg-gray-50 disabled:opacity-30 shrink-0"
         >
           <ChevronLeft className="w-5 h-5" aria-hidden="true" />
         </button>
 
-        <div className="flex-1 grid grid-cols-6 gap-2 px-3 sm:px-5">
+        <div className="flex-1 grid grid-cols-3 sm:grid-cols-6 gap-1.5 sm:gap-2 p-2 sm:py-0 sm:px-5">
           {daily.map((row, index) => {
             const isActive = index === activeSegId;
             return (
@@ -94,7 +94,7 @@ export const PerformanceTimeline = () => {
                 onClick={() => setActiveSegId(index)}
                 aria-pressed={isActive}
                 className={cn(
-                  'h-10 rounded-xl flex flex-col items-center justify-center text-[11px] font-semibold transition-all tnum',
+                  'min-h-[44px] sm:h-10 px-1 rounded-xl flex flex-col items-center justify-center text-[11px] font-semibold transition-all tnum whitespace-nowrap',
                   index % 2 === 0
                     ? 'bg-[#89DBEC]/40 border border-[#65C8DE] text-gray-900'
                     : 'bg-[#F9CD85]/45 border border-[#F2B95A] text-gray-900',
@@ -102,7 +102,7 @@ export const PerformanceTimeline = () => {
                 )}
               >
                 <span>{String(row.day).slice(5)}</span>
-                <span className="text-[10px] text-gray-600">{Number(row.purchases ?? 0)} sales</span>
+                <span className="text-[10px] text-gray-600 leading-tight">{Number(row.purchases ?? 0)} sales</span>
               </button>
             );
           })}
@@ -116,7 +116,7 @@ export const PerformanceTimeline = () => {
             setActiveSegId(0);
           }}
           aria-label="Next 6 days"
-          className="h-full w-12 sm:w-14 flex items-center justify-center border-l border-gray-100 text-gray-600 hover:bg-gray-50 disabled:opacity-30 shrink-0"
+          className="w-10 sm:w-14 min-h-[44px] sm:h-full flex items-center justify-center border-l border-gray-100 text-gray-600 hover:bg-gray-50 disabled:opacity-30 shrink-0"
         >
           <ChevronRight className="w-5 h-5" aria-hidden="true" />
         </button>

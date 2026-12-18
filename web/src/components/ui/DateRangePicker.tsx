@@ -113,7 +113,7 @@ export function DateRangePicker({ className }: { className?: string }) {
   };
 
   return (
-    <div className={cn('relative z-30', className)} ref={containerRef}>
+    <div className={cn('relative', isOpen ? 'z-50' : 'z-30', className)} ref={containerRef}>
       <button
         type="button"
         onClick={() => setIsOpen((v) => !v)}
@@ -133,7 +133,7 @@ export function DateRangePicker({ className }: { className?: string }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.97 }}
             transition={{ duration: 0.15, ease: 'easeOut' }}
-            className="absolute right-0 mt-2 w-[360px] max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden z-50"
+            className="absolute left-0 sm:left-auto sm:right-0 mt-2 w-[360px] max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden z-50"
           >
             <div className="flex flex-col sm:flex-row">
               <div className="sm:w-1/2 p-2.5 border-b sm:border-b-0 sm:border-r border-gray-100 flex flex-col gap-1 max-h-72 overflow-y-auto bg-gray-50/50">
