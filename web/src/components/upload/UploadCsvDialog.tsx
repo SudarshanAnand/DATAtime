@@ -157,9 +157,9 @@ export function UploadCsvDialog({ open, onClose }: { open: boolean; onClose: () 
       onClose={() => {
         if (open) void handleClose();
       }}
-      className="w-[calc(100dvw-2rem)] max-w-xl rounded-3xl bg-white p-0 text-gray-900 shadow-2xl border border-gray-200 overflow-hidden"
+      className="m-auto w-[calc(100dvw-2rem)] max-w-xl rounded-3xl bg-white p-0 text-gray-900 shadow-2xl border border-gray-200 overflow-hidden backdrop:bg-black/45 backdrop:backdrop-blur-[2px]"
     >
-      <div className="p-6 sm:p-7 max-h-[85dvh] overflow-y-auto">
+      <div className="p-5 sm:p-7 max-h-[85dvh] overflow-y-auto overscroll-contain">
         <div className="flex items-start justify-between gap-4 mb-5">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-violet-100 text-violet-800 flex items-center justify-center shrink-0">
@@ -178,7 +178,7 @@ export function UploadCsvDialog({ open, onClose }: { open: boolean; onClose: () 
             type="button"
             onClick={() => void handleClose()}
             aria-label="Close import dialog"
-            className="w-9 h-9 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-100"
+            className="w-10 h-10 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-100 shrink-0"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>

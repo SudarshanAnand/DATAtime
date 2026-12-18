@@ -221,11 +221,9 @@ export function Navbar({
           <button
             type="button"
             onClick={onOpenUpload}
+            aria-label={canImport ? 'Import CSV' : 'Inspect CSV import (read-only)'}
             title={canImport ? 'Validate and replace a CSV source' : 'Read-only Examiner session (Team login required to import)'}
-            className={cn(
-              'btn-press flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium shadow-sm',
-              canImport ? 'bg-gray-900 text-white hover:bg-gray-800' : 'bg-gray-100 text-gray-700 hover:bg-gray-200',
-            )}
+            className="btn-press flex items-center justify-center gap-1.5 min-w-[36px] min-h-[36px] px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium shadow-sm bg-gray-900 text-white hover:bg-gray-800 shrink-0"
           >
             <Upload className="w-3.5 h-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">{canImport ? 'Import CSV' : 'Inspect Import'}</span>
