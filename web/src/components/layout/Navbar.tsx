@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { LayoutGroup, motion, AnimatePresence } from 'motion/react';
 import { cn } from '../../lib/utils';
+import { GITHUB_REPO_URL, GitHubMark } from '../ui/GitHubMark';
 import { useDashboardData } from '../../data/DashboardDataContext';
 import { changeTeamPassword, switchTeamMember } from '../../data/dashboardApi';
 import type { CurrencyView } from '../../types';
@@ -172,10 +173,10 @@ export function Navbar({
             onClick={onOpenPalette}
             aria-label="Open command palette and Viva Tour"
             title="Command Palette & Viva Tour (Ctrl+K)"
-            className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full border border-gray-200 bg-gray-50 hover:bg-gray-100 text-xs font-medium text-gray-600 transition-colors"
+            className="hidden md:flex items-center gap-2 px-2.5 xl:px-3 py-1.5 rounded-full border border-gray-200 bg-gray-50 hover:bg-gray-100 text-xs font-medium text-gray-600 transition-colors"
           >
             <Search className="w-3.5 h-3.5 text-gray-500" aria-hidden="true" />
-            <span>Viva Tour</span>
+            <span className="hidden 2xl:inline">Viva Tour</span>
             <kbd className="hidden 2xl:inline px-1.5 py-0.5 text-[10px] bg-white border border-gray-200 rounded font-mono text-gray-500">
               Ctrl K
             </kbd>
@@ -227,6 +228,17 @@ export function Navbar({
             <Upload className="w-3.5 h-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">{canImport ? 'Import CSV' : 'Inspect Import'}</span>
           </button>
+
+          <a
+            href={GITHUB_REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="View DATAtime source code on GitHub"
+            title="GitHub Repository (SudarshanAnand/DATAtime)"
+            className="btn-press w-9 h-9 rounded-full border border-gray-200 bg-white flex items-center justify-center text-gray-800 hover:bg-gray-900 hover:text-white hover:border-gray-900 transition-colors shrink-0"
+          >
+            <GitHubMark className="w-4 h-4" />
+          </a>
 
           {/* Data Hygiene Notifications Popover */}
           <div className="relative" ref={alertsRef}>
@@ -383,6 +395,9 @@ export function Navbar({
                       {showPwRotate && (
                         <form onSubmit={handleRotatePassword} className="space-y-2 p-2.5 rounded-xl bg-gray-50 border border-gray-200">
                           <input
+                            id="rotate-current-password"
+                            name="current_password"
+                            aria-label="Current team passphrase"
                             type="password"
                             required
                             autoComplete="current-password"
@@ -392,6 +407,9 @@ export function Navbar({
                             className="w-full rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs"
                           />
                           <input
+                            id="rotate-new-password"
+                            name="new_password"
+                            aria-label="New shared team passphrase"
                             type="password"
                             required
                             minLength={4}

@@ -11,6 +11,7 @@ import {
 } from '../../data/dashboardApi';
 import { useDashboardData } from '../../data/DashboardDataContext';
 import { cn } from '../../lib/utils';
+import { GITHUB_REPO_URL, GitHubMark } from '../ui/GitHubMark';
 
 const FALLBACK_TEAM: TeamMember[] = [
   {
@@ -141,8 +142,19 @@ export function TeamAuthGate() {
             </div>
           </div>
 
-          <div className="mt-8 pt-5 border-t border-white/10 text-[11px] text-gray-400">
-            Supervisor: <strong className="text-gray-200">Vamsi Bandi</strong> · All credentials remain salted and hashed on the backend.
+          <div className="mt-8 pt-5 border-t border-white/10 text-[11px] text-gray-400 space-y-3">
+            <div>
+              Supervisor: <strong className="text-gray-200">Vamsi Bandi</strong> · All credentials remain salted and hashed on the backend.
+            </div>
+            <a
+              href={GITHUB_REPO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] font-medium text-gray-200 hover:bg-white/15 hover:text-white transition-colors"
+            >
+              <GitHubMark className="w-3.5 h-3.5" />
+              <span>View Source on GitHub</span>
+            </a>
           </div>
         </div>
 
