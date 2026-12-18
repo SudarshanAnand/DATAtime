@@ -19,6 +19,7 @@ from datetime import date, datetime, timedelta, timezone
 
 from urllib.parse import urlsplit
 
+# pyrefly: ignore[missing-import]
 import js
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
@@ -96,7 +97,7 @@ async def _pbkdf2_derive(password: str, salt: bytes, iterations: int) -> bytes:
             {
                 "name": "PBKDF2",
                 "salt": salt_buf,
-                "iterations": int(iterations),
+                "iterations": iterations,
                 "hash": "SHA-256",
             }
         ),

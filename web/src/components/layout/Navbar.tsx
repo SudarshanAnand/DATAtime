@@ -128,7 +128,7 @@ export function Navbar({
           </motion.div>
           <div className="flex flex-col justify-center">
             <span className="font-bold text-[1.15rem] tracking-tight text-gray-900 leading-none mb-0.5">
-              Datatime<span className="text-[#7C3AED]">.</span>
+              DATAtime<span className="text-[#7C3AED]">.</span>
             </span>
             <span className="text-[9px] font-semibold tracking-[0.2em] text-gray-500 uppercase leading-none">
               BS CS &amp; AI Capstone

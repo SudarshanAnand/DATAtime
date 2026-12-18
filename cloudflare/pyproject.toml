@@ -12,3 +12,10 @@ dev = [
     "workers-py",
     "workers-runtime-sdk",
 ]
+
+[tool.pyrefly]
+project-includes = ["src/**/*.py"]
+project-excludes = ["**/.venv/**", "**/.venv-workers/**", "**/python_modules/**", "**/__pycache__/**"]
+search-path = ["src"]
+site-package-path = [".venv/Lib/site-packages"]
+ignore-missing-imports = ["js"]

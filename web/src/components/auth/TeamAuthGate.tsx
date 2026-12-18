@@ -110,7 +110,7 @@ export function TeamAuthGate() {
               </div>
               <div>
                 <div className="font-bold text-xl tracking-tight text-white">
-                  Datatime<span className="text-[#BDB2FA]">.</span>
+                  DATAtime<span className="text-[#BDB2FA]">.</span>
                 </div>
                 <div className="text-[10px] font-semibold tracking-[0.2em] text-gray-400 uppercase">
                   BITS Pilani Capstone

@@ -1,0 +1,4 @@
+project-includes = ["tools/**/*.py"]
+project-excludes = ["**/.venv/**", "**/__pycache__/**"]
+search-path = ["."]
+site-package-path = [".venv/Lib/site-packages"]
