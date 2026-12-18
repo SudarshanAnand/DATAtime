@@ -183,6 +183,8 @@ export function Overview() {
               <label className="flex flex-col gap-1">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Revenue Recipient</span>
                 <select
+                  id="hm-filter-recipient"
+                  name="recipient"
                   value={recipient}
                   onChange={(e) => setRecipient(e.target.value as RecipientMode)}
                   className="rounded-xl border border-gray-200 bg-gray-50 px-2.5 py-1.5 text-xs font-medium text-gray-800 focus:outline-2 focus:outline-violet-600"
@@ -198,6 +200,8 @@ export function Overview() {
               <label className="flex flex-col gap-1">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Product Code (Col B)</span>
                 <select
+                  id="hm-filter-product"
+                  name="product"
                   value={product}
                   onChange={(e) => setProduct(e.target.value)}
                   className="rounded-xl border border-gray-200 bg-gray-50 px-2.5 py-1.5 text-xs font-medium text-gray-800 focus:outline-2 focus:outline-violet-600"
@@ -214,6 +218,8 @@ export function Overview() {
               <label className="flex flex-col gap-1">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Affiliate (Col E)</span>
                 <select
+                  id="hm-filter-affiliate"
+                  name="affiliate"
                   value={affiliate}
                   onChange={(e) => setAffiliate(e.target.value)}
                   className="rounded-xl border border-gray-200 bg-gray-50 px-2.5 py-1.5 text-xs font-medium text-gray-800 focus:outline-2 focus:outline-violet-600"
@@ -230,6 +236,8 @@ export function Overview() {
               <label className="flex flex-col gap-1">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Status (Col Y)</span>
                 <select
+                  id="hm-filter-status"
+                  name="status"
                   value={status}
                   onChange={(e) => setStatus(e.target.value)}
                   className="rounded-xl border border-gray-200 bg-gray-50 px-2.5 py-1.5 text-xs font-medium text-gray-800 focus:outline-2 focus:outline-violet-600"
@@ -251,7 +259,7 @@ export function Overview() {
               <p className="rounded-xl bg-amber-50 border border-amber-200 px-3 py-1.5 text-[11px] text-amber-950">
                 <strong>Estimated Residual Notice:</strong> Coproducer amounts derive from column L formula
                 {' '}<code>(H*0.918)-2-K</code> (or <code>(R*0.918)-2-P</code> for FX rows).
-                {negCoprodCount > 0 ? ` Includes ${negCoprodCount} negative R$1.00 bump rows.` : ''}
+                {negCoprodCount > 0 ? ` Includes ${negCoprodCount} negative R$1.00 bump ${negCoprodCount === 1 ? 'row' : 'rows'}.` : ''}
                 {' '}For international sales, BRL-converted Producer (P) is used so USD and BRL are never added together.
               </p>
             )}

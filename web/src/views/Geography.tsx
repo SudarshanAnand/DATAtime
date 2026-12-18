@@ -285,11 +285,13 @@ export function Geography() {
     setCurrency('BRL');
   };
 
-  const FilterControls = () => (
+  const FilterControls = ({ prefix = 'desk' }: { prefix?: string }) => (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs">
       <label className="flex flex-col gap-1">
         <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Metric</span>
         <select
+          id={`geo-${prefix}-metric`}
+          name="metric"
           value={metric}
           onChange={(e) => setMetric(e.target.value as GeoMetric)}
           className="rounded-xl border border-gray-200 bg-gray-50 px-2.5 py-2 text-xs font-medium text-gray-800"
@@ -303,6 +305,8 @@ export function Geography() {
       <label className="flex flex-col gap-1">
         <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Revenue Recipient</span>
         <select
+          id={`geo-${prefix}-recipient`}
+          name="recipient"
           value={recipient}
           onChange={(e) => setRecipient(e.target.value as RecipientMode)}
           className="rounded-xl border border-gray-200 bg-gray-50 px-2.5 py-2 text-xs font-medium text-gray-800"
@@ -316,6 +320,8 @@ export function Geography() {
       <label className="flex flex-col gap-1">
         <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Product</span>
         <select
+          id={`geo-${prefix}-product`}
+          name="product"
           value={product}
           onChange={(e) => setProduct(e.target.value)}
           className="rounded-xl border border-gray-200 bg-gray-50 px-2.5 py-2 text-xs font-medium text-gray-800"
@@ -332,6 +338,8 @@ export function Geography() {
       <label className="flex flex-col gap-1">
         <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Affiliate</span>
         <select
+          id={`geo-${prefix}-affiliate`}
+          name="affiliate"
           value={affiliate}
           onChange={(e) => setAffiliate(e.target.value)}
           className="rounded-xl border border-gray-200 bg-gray-50 px-2.5 py-2 text-xs font-medium text-gray-800"
@@ -348,6 +356,8 @@ export function Geography() {
       <label className="flex flex-col gap-1">
         <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Status</span>
         <select
+          id={`geo-${prefix}-status`}
+          name="status"
           value={status}
           onChange={(e) => setStatus(e.target.value)}
           className="rounded-xl border border-gray-200 bg-gray-50 px-2.5 py-2 text-xs font-medium text-gray-800"
@@ -419,7 +429,7 @@ export function Geography() {
               aria-label="Geography filters"
               className="hidden sm:block rounded-2xl bg-white border border-gray-200/80 shadow-sm p-4 space-y-3"
             >
-              <FilterControls />
+              <FilterControls prefix="desk" />
               <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-600 pt-1 border-t border-gray-100">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
@@ -641,7 +651,7 @@ export function Geography() {
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
-        <FilterControls />
+        <FilterControls prefix="mob" />
         <div className="mt-4 flex items-center justify-between gap-2">
           <button
             type="button"

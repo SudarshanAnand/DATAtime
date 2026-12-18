@@ -92,7 +92,7 @@ export function Insights() {
                 </Link>
                 <Link
                   href="/advisors"
-                  className="btn-press px-4 py-2.5 rounded-xl bg-[#D4F84F] text-gray-900 text-xs font-bold hover:brightness-95"
+                  className="btn-press px-4 py-2.5 rounded-xl bg-[#D4F84F] border border-transparent text-gray-900 text-xs font-bold hover:brightness-95"
                 >
                   Open ML Lab &rarr;
                 </Link>

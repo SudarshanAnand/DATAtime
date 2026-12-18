@@ -46,6 +46,7 @@ import {
   ValidationYieldSvg,
   type MonthlyDatum,
 } from './PresentationVisuals';
+import { BrazilSlidePreview } from './BrazilSlidePreview';
 
 type LightboxShot = {
   src: string;
@@ -523,16 +524,7 @@ export function PresentationDeck() {
         return (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <div className="lg:col-span-7">
-              <ShotCard
-                shot={{
-                  src: '/presentation/09-geography.webp',
-                  alt: 'Geographic Sales Analysis screenshot showing Brazil 27-state bubble map and product affinity lift table',
-                  title: 'Geographic Sales Analysis (/geography)',
-                  caption: 'Offline IBGE-derived Brazil map, k>=5 neighborhoods, chi-square lift, and payment friction',
-                  route: '/geography',
-                }}
-                onZoom={setLightbox}
-              />
+              <BrazilSlidePreview />
             </div>
             <div className="lg:col-span-5 space-y-3 text-xs">
               <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4">
@@ -581,9 +573,9 @@ export function PresentationDeck() {
                   </p>
                 </div>
                 <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4">
-                  <div className="font-bold text-emerald-950">City hygiene (931 &rarr; 887)</div>
+                  <div className="font-bold text-emerald-950">City hygiene (931 &rarr; 888)</div>
                   <p className="text-emerald-900/90 mt-1 leading-relaxed">
-                    250 case/space trims, 66 neighborhoods moved out of City, 11 typos fixed, 2 corrupt intl rows flagged, and 20 negative Col L bumps surfaced.
+                    205 case/space trims, 66 neighborhoods moved out of City, 11 typos fixed, 2 corrupt intl rows flagged, and 20 negative Col L bumps surfaced.
                   </p>
                 </div>
               </div>
@@ -1076,7 +1068,7 @@ export function PresentationDeck() {
         </p>
       </div>
 
-      {/* Print-Only Full Deck (All 12 Slides Landscape PDF) */}
+      {/* Print-Only Full Deck (All 13 Slides Landscape PDF) */}
       <div className="hidden print:block print-deck space-y-0">
         {SLIDES.map((s, i) => (
           <section

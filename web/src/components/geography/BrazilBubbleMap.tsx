@@ -214,8 +214,11 @@ export function BrazilBubbleMap({
                       y={st.cy + 3.5}
                       textAnchor="middle"
                       fontSize={r >= 18 ? 10 : 8.5}
-                      fontWeight={700}
-                      fill={isSelected || r >= 11 ? '#FFFFFF' : '#1E293B'}
+                      fontWeight={800}
+                      fill={isSelected ? '#FFFFFF' : '#0F172A'}
+                      stroke={isSelected ? '#0F172A' : '#FFFFFF'}
+                      strokeWidth={2.4}
+                      style={{ paintOrder: 'stroke fill' }}
                       className="font-sans"
                     >
                       {st.code}

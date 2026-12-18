@@ -122,7 +122,7 @@ export const DEMO_SCRIPT = [
   { time: '0:00', route: '/', label: 'Overview Filters & SQL X-Ray', action: 'Show Hotmart Slice Filters (Producer vs Est. Coproducer, Product, Affiliate, Status) and click Inspect SQL lineage.' },
   { time: '0:40', route: '/geography', label: 'Brazil Map & Product Lift', action: 'Click SP or DF on the offline Brazil map, inspect k>=5 neighborhoods, chi-square affinity lift (80.4, p<0.001), and Installment friction.' },
   { time: '1:25', route: '/insights', label: 'Checkout Leakage & Heatmap', action: 'Walk through the R$608k non-completed pool, Core Offer 75% revenue share, and Monday 10:00 peak.' },
-  { time: '2:00', route: '/activity', label: '365-Day EKG & Geo Cleaning', action: 'Toggle Raw vs Cleaned city normalization (931 to 887 variants) and show 190 quarantined Instagram rows.' },
+  { time: '2:00', route: '/activity', label: '365-Day EKG & Geo Cleaning', action: 'Toggle Raw vs Cleaned city normalization (931 to 888 variants) and show 190 quarantined Instagram rows.' },
   { time: '2:35', route: '/advisors', label: 'Local ML Lab & Grounded Chat', action: 'Show Holt 14-day forecast fan, K-Means PCA, and ask the analyst: Which product sells best in DF vs RJ?' },
 ];
 
@@ -271,7 +271,7 @@ export const SLIDES: SlideMeta[] = [
     speaker: 'Sruti',
     notes: [
       'Activity shows our 365-day completeness EKG, 190 field-quarantined Instagram rows, and the new Raw vs. Cleaned Geography Audit showcase.',
-      'City normalization collapses 931 raw city variants down to 887 (250 case/whitespace fixes, 66 neighborhoods typed into City, 11 typos like Blumenaus, and 2 corrupt international rows like City=801 and Brussels/California).',
+      'City normalization collapses 931 raw city variants down to 888 (205 case/whitespace fixes, 66 neighborhoods typed into City, 11 typos like Blumenaus, and 2 corrupt international rows like City=801 and Brussels/California).',
       'We also flag the 20 negative values produced by column L flat-fee formula on R$1.00 bumps.',
     ],
     vivaTip: 'Toggle Side-by-Side on /activity so the professor sees raw messy strings right next to normalized buckets.',
