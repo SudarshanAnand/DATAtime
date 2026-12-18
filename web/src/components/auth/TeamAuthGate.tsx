@@ -97,7 +97,7 @@ export function TeamAuthGate() {
         initial={{ opacity: 0, y: 14, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.35, ease: [0.25, 1, 0.5, 1] }}
-        className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 rounded-[32px] bg-white shadow-xl border border-gray-200/80 overflow-hidden"
+        className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 rounded-[32px] bg-white shadow-xl border border-gray-200/80 overflow-hidden"
       >
         {/* Left Dark Studio Info Panel */}
         <div className="lg:col-span-5 bg-[#121212] text-[#E4E4E7] p-7 sm:p-9 flex flex-col justify-between">
@@ -122,7 +122,7 @@ export function TeamAuthGate() {
               BSc Computer Science &amp; AI Workspace
             </h1>
             <p className="text-xs text-gray-300 leading-relaxed mb-6">
-              Omnichannel marketing and settlement analytics with salted scrypt authentication, role separation, local explainable ML, and SQLite audit provenance.
+              Omnichannel marketing and settlement analytics with salted password hashing, role separation, local explainable ML, and SQLite/D1 audit provenance.
             </p>
 
             <div className="space-y-2.5 text-xs">
@@ -142,7 +142,7 @@ export function TeamAuthGate() {
           </div>
 
           <div className="mt-8 pt-5 border-t border-white/10 text-[11px] text-gray-400">
-            Supervisor: <strong className="text-gray-200">Vamsi Bandi</strong> · All credentials remain hashed locally inside <code>account.sqlite</code>.
+            Supervisor: <strong className="text-gray-200">Vamsi Bandi</strong> · All credentials remain salted and hashed on the backend.
           </div>
         </div>
 
@@ -157,11 +157,21 @@ export function TeamAuthGate() {
           </h2>
           <p className="text-xs text-gray-500 mb-6">
             {needsSetup
-              ? 'Create one shared passphrase for Victor, Sruti, and Sudarshan. You only set this once; it stays saved inside account.sqlite after signing out.'
+              ? 'Create one shared passphrase for Victor, Sruti, and Sudarshan. You only set this once; it remains saved after signing out.'
               : 'Select which teammate is operating this session so CSV imports and changes are attributed in Activity.'}
           </p>
 
           <form onSubmit={handleSubmit} className="space-y-4">
+            <input
+              type="text"
+              name="username"
+              autoComplete="username"
+              value={selectedUser}
+              readOnly
+              tabIndex={-1}
+              aria-hidden="true"
+              className="sr-only"
+            />
             <fieldset>
               <legend className="text-xs font-semibold text-gray-700 mb-2">Active Team Member</legend>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -174,27 +184,27 @@ export function TeamAuthGate() {
                       onClick={() => setSelectedUser(m.username)}
                       aria-pressed={active}
                       className={cn(
-                        'text-left p-3 rounded-2xl border transition-all',
+                        'text-left p-3 rounded-2xl border transition-all flex flex-col justify-between',
                         active
                           ? 'bg-gray-900 text-white border-gray-900 shadow-sm'
                           : 'bg-gray-50 text-gray-800 border-gray-200 hover:bg-gray-100',
                       )}
                     >
-                      <div className="flex items-center justify-between mb-1">
+                      <div className="flex items-center justify-between gap-2 mb-1.5 w-full">
                         <span
                           className={cn(
-                            'w-7 h-7 rounded-full text-[11px] font-bold flex items-center justify-center',
+                            'w-7 h-7 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0',
                             active ? 'bg-[#D4F84F] text-gray-900' : 'bg-[#1D1F38] text-white',
                           )}
                         >
                           {m.initials}
                         </span>
-                        <span className={cn('text-[10px] font-mono', active ? 'text-gray-300' : 'text-gray-500')}>
+                        <span className={cn('text-[10px] font-mono whitespace-nowrap', active ? 'text-gray-300' : 'text-gray-500')}>
                           {m.bits_id}
                         </span>
                       </div>
-                      <div className="text-xs font-semibold leading-tight truncate">{m.full_name}</div>
-                      <div className={cn('text-[10px] mt-0.5 truncate', active ? 'text-gray-300' : 'text-gray-500')}>
+                      <div className="text-xs font-semibold leading-snug">{m.full_name}</div>
+                      <div className={cn('text-[10px] mt-0.5 leading-snug', active ? 'text-gray-300' : 'text-gray-500')}>
                         {m.role}
                       </div>
                     </button>

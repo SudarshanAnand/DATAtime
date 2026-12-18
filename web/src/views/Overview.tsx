@@ -194,7 +194,7 @@ export function Overview() {
       <button
         type="button"
         onClick={() => setShowImportHelp((value) => !value)}
-        className="fixed bottom-24 right-4 sm:right-8 w-12 h-12 bg-[#BDB2FA] hover:bg-[#a69af0] text-gray-900 rounded-full shadow-lg flex items-center justify-center transition-transform hover:scale-105 z-40"
+        className="fixed bottom-5 left-4 sm:left-auto sm:right-8 sm:bottom-24 w-12 h-12 bg-[#BDB2FA] hover:bg-[#a69af0] text-gray-900 rounded-full shadow-lg flex items-center justify-center transition-transform hover:scale-105 z-40"
         title="Data definitions & local CLI info"
         aria-label="Toggle data definitions help"
         aria-expanded={showImportHelp}
@@ -202,7 +202,7 @@ export function Overview() {
         <Plus className="w-5 h-5" aria-hidden="true" />
       </button>
       {showImportHelp && (
-        <div className="fixed bottom-40 right-4 sm:right-8 z-40 max-w-xs rounded-2xl bg-white p-4 text-xs text-gray-700 shadow-xl border border-gray-200 space-y-1.5">
+        <div className="fixed bottom-20 left-4 sm:left-auto sm:right-8 sm:bottom-40 z-40 max-w-xs rounded-2xl bg-white p-4 text-xs text-gray-700 shadow-xl border border-gray-200 space-y-1.5">
           <div className="font-bold text-gray-900">Accounting &amp; Grain Rules</div>
           <p>Meta attributed value and Hotmart settlements are never summed together.</p>
           <p>Use <strong>Import CSV</strong> in the top bar to validate &amp; replace a single source safely.</p>

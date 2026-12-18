@@ -786,7 +786,7 @@ export function PresentationDeck() {
           <div className="text-[11px] font-bold uppercase tracking-wider text-violet-700">
             Team Access Only
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight text-gray-900">
+          <h1 className="text-2xl font-semibold tracking-tight text-gray-900 text-balance">
             Presentation slides are restricted to the project team
           </h1>
           <p className="text-sm text-gray-600 leading-relaxed pretty-text">

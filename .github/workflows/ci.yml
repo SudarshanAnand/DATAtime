@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  python-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install Python dependencies
+        run: pip install -r tools/requirements.txt
+      - name: Run unit tests & syntax checks
+        run: |
+          python -m py_compile tools/*.py ../cloudflare/src/main.py ../cloudflare/export_d1_seed.py
+          python -m unittest discover -s tools -p "test_*.py" -v
+
+  web-build-and-hygiene:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install npm dependencies
+        run: npm ci
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Static export build check
+        env:
+          NEXT_OUTPUT_EXPORT: "1"
+        run: npm run build
+      - name: Verify zero em-dashes and en-dashes
+        run: |
+          node -e "
+            const fs = require('fs');
+            const path = require('path');
+            const roots = ['src', 'tools', '../cloudflare/src', '../README.md', '../SECURITY.md', '../DEMO_GUIDE.md'];
+            const exts = new Set(['.ts', '.tsx', '.py', '.md', '.jsonc', '.css']);
+            const bad = [];
+            function walk(p) {
+              if (!fs.existsSync(p)) return;
+              const st = fs.statSync(p);
+              if (st.isDirectory()) {
+                for (const name of fs.readdirSync(p)) {
+                  if (name === 'node_modules' || name === '.next' || name === 'out' || name === '__pycache__') continue;
+                  walk(path.join(p, name));
+                }
+              } else if (exts.has(path.extname(p))) {
+                const txt = fs.readFileSync(p, 'utf8');
+                if (txt.includes('\u2014') || txt.includes('\u2013')) bad.push(p);
+              }
+            }
+            for (const r of roots) walk(r);
+            if (bad.length) { console.error('Found em/en dashes in:', bad); process.exit(1); }
+            console.log('Dash hygiene OK');
+          "

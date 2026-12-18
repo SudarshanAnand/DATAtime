@@ -16,10 +16,18 @@ coverage/
 
 # Python virtual environments & cache
 .venv/
+.venv-workers/
 venv/
 __pycache__/
 *.py[cod]
 *.egg-info/
+
+# Cloudflare Workers generated build/runtime artifacts (never commit)
+.wrangler/
+cloudflare/python_modules/
+cloudflare/public/
+cloudflare/d1_seed_full.sql
+cloudflare/seed_batches/
 
 # Environment variables & secrets
 .env

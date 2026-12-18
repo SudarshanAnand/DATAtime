@@ -6,6 +6,9 @@ import type { ModelCard } from '../../data/dashboardApi';
 
 export function formatBrl(value: number, compact = false): string {
   if (!Number.isFinite(value)) return 'R$ 0.00';
+  if (compact && Math.abs(value) >= 1_000_000) {
+    return `R$ ${(value / 1_000_000).toFixed(2)}M`;
+  }
   if (compact && Math.abs(value) >= 1000) {
     return `R$ ${(value / 1000).toFixed(1)}k`;
   }

@@ -1,0 +1,22 @@
+name: Live Deployment Smoke Check
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1"
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify live Cloudflare Worker endpoints
+        run: |
+          set -euo pipefail
+          BASE="https://app.datatime.workers.dev"
+          for route in "/" "/insights/" "/advisors/" "/activity/" "/reports/" "/presentation/" "/api/health" "/api/auth/session" "/api/summary" "/api/ml/insights" "/api/enrichment" "/api/ml/reproducibility.csv?kind=forecast" "/api/ml/reproducibility.csv?kind=clusters"; do
+            code="$(curl -sS -o /dev/null -w '%{http_code}' "${BASE}${route}")"
+            echo "${code} ${route}"
+            test "$code" -eq 200
+          done
+          curl -fsS "${BASE}/api/health" | grep -q '"status":"ok"'
+          echo "Live smoke check passed."

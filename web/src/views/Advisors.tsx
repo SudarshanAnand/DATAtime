@@ -12,6 +12,7 @@ import {
   SlidersHorizontal,
   Copy,
   Check,
+  Download,
 } from 'lucide-react';
 import { LayoutGroup, motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { CuteBot } from '../components/advisors/CuteBot';
@@ -28,6 +29,7 @@ import {
   fetchAdvisors,
   fetchMlInsights,
   listMcpTools,
+  mlReproUrl,
   type AdvisorFinding,
   type McpToolSpec,
   type MlInsightsResponse,
@@ -298,6 +300,27 @@ export function Advisors() {
               transition={{ duration: 0.28 }}
               className="space-y-6"
             >
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white border border-gray-200 px-4 py-3 text-xs">
+                <span className="text-gray-600">
+                  Export raw model outputs as CSV to verify forecast intervals, PCA coordinates, and cluster labels independently.
+                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <a
+                    href={mlReproUrl('forecast', start, end)}
+                    className="btn-press inline-flex items-center gap-1.5 rounded-xl bg-gray-900 px-3 py-1.5 font-semibold text-white hover:bg-gray-800"
+                  >
+                    <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                    Forecast CSV
+                  </a>
+                  <a
+                    href={mlReproUrl('clusters', start, end)}
+                    className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-gray-300 bg-white px-3 py-1.5 font-semibold text-gray-800 hover:bg-gray-50"
+                  >
+                    <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                    Clusters CSV
+                  </a>
+                </div>
+              </div>
               <ForecastFanChart data={mlData.holt_forecast} />
               <KMeansPcaScatter data={mlData.kmeans_pca} />
               <AdstockSaturationChart data={mlData.adstock_ridge} />

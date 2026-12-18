@@ -88,6 +88,14 @@ class DashboardApiTest(unittest.TestCase):
         self.assertEqual(briefing.json()["schema_version"], "datatime.briefing.v3")
         self.assertEqual(self.client.get("/api/summary?start=2025-03-01&end=2025-02-01").status_code, 422)
 
+        ml_fc = self.client.get("/api/ml/reproducibility.csv?kind=forecast")
+        self.assertEqual(ml_fc.status_code, 200)
+        self.assertIn("segment,actual_brl,predicted_brl", ml_fc.text)
+        ml_cl = self.client.get("/api/ml/reproducibility.csv?kind=clusters")
+        self.assertEqual(ml_cl.status_code, 200)
+        self.assertIn("cluster_id,cluster_name,pc1,pc2", ml_cl.text)
+        self.assertEqual(self.client.get("/api/ml/reproducibility.csv?kind=invalid").status_code, 422)
+
     def test_team_auth_boundaries_switch_and_preferences(self):
         # Unauthenticated mutation rejected with 401
         self.assertEqual(self.client.put("/api/preferences", json={"currency": "USD"}).status_code, 401)

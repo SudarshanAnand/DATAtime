@@ -53,8 +53,8 @@ export const ActivityTimeline = ({
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="font-semibold text-gray-900 text-sm capitalize">
-                    {item.source.replace('_', ' ')} ({item.filename})
+                  <h3 className="font-semibold text-gray-900 text-sm">
+                    <span className="capitalize">{item.source.replace('_', ' ')}</span> ({item.filename})
                   </h3>
                   <span className="text-[11px] font-medium text-gray-500 tnum">
                     {item.imported_at.replace('T', ' ').replace('+00:00', ' UTC')}
@@ -101,7 +101,7 @@ export const ActivityTimeline = ({
                       {issue.source.replace('_', ' ')}
                     </th>
                     <td className="px-3 py-2 tnum text-gray-600">{issue.row_number}</td>
-                    <td className="px-3 py-2 tnum text-gray-600">{issue.day ?? '-'}</td>
+                    <td className="px-3 py-2 tnum text-gray-600 whitespace-nowrap">{issue.day ?? '-'}</td>
                     <td className="px-3 py-2 font-mono text-[11px] text-gray-800">{issue.rule_code}</td>
                     <td className="px-3 py-2">
                       <span

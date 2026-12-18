@@ -180,11 +180,11 @@ export function FloatingActionBar() {
                 <Sparkles className="w-4 h-4 text-[#D4F84F] shrink-0" aria-hidden="true" />
                 <div className="min-w-0">
                   <div className="text-xs font-semibold tracking-wide uppercase text-gray-200 truncate">
-                    Grounded SQLite Analyst
+                    Grounded Dataset Analyst
                   </div>
                   <div className="text-[10px] text-emerald-300 flex items-center gap-1">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block" />
-                    Online locally (zero paid APIs)
+                    Grounded analyst (zero paid APIs)
                   </div>
                 </div>
               </div>

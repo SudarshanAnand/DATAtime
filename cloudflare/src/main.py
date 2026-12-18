@@ -918,6 +918,50 @@ async def export_csv(request: Request, start: date | None = None, end: date | No
     return Response(content=buf.getvalue(), media_type="text/csv; charset=utf-8", headers={"Content-Disposition": 'attachment; filename="datatime-export.csv"'})
 
 
+@app.get("/api/ml/reproducibility.csv")
+async def export_ml_reproducibility(
+    request: Request,
+    kind: str = "forecast",
+    start: date | None = None,
+    end: date | None = None,
+):
+    _checked_range(start, end)
+    ml_data = await _cache_get(_db(request), "ml_all") or {}
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    if kind == "clusters":
+        columns = ["day", "cluster_id", "cluster_name", "pc1", "pc2", "meta_spend", "hotmart_brl", "ig_visits"]
+        w.writerow(columns)
+        for pt in ml_data.get("kmeans_pca", {}).get("points", []):
+            w.writerow([_safe_csv_cell(pt.get(col)) for col in columns])
+        filename = "datatime-kmeans-pca-clusters.csv"
+    elif kind == "forecast":
+        hf = ml_data.get("holt_forecast", {})
+        columns = ["day", "segment", "actual_brl", "predicted_brl", "low_80_brl", "high_80_brl", "low_95_brl", "high_95_brl"]
+        w.writerow(columns)
+        for row in hf.get("history", []):
+            w.writerow([_safe_csv_cell(row.get("day")), "history", _safe_csv_cell(row.get("actual")), "", "", "", "", ""])
+        for row in hf.get("forecast", []):
+            w.writerow([
+                _safe_csv_cell(row.get("day")),
+                "forecast",
+                "",
+                _safe_csv_cell(row.get("predicted")),
+                _safe_csv_cell(row.get("low_80")),
+                _safe_csv_cell(row.get("high_80")),
+                _safe_csv_cell(row.get("low_95")),
+                _safe_csv_cell(row.get("high_95")),
+            ])
+        filename = "datatime-holt-forecast.csv"
+    else:
+        raise HTTPException(status_code=422, detail="kind must be 'forecast' or 'clusters'")
+    return Response(
+        content=buf.getvalue(),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
 @app.get("/api/rejection-report.csv")
 async def rejection_csv(request: Request):
     rows = _rows(

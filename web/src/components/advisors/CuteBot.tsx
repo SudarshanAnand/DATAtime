@@ -28,10 +28,9 @@ export const CuteBot = () => (
         stroke="white" 
         strokeWidth="18" 
         strokeLinecap="round"
-        style={{ filter: 'drop-shadow(0px 4px 6px rgba(0,0,0,0.1))' }}
+        style={{ filter: 'drop-shadow(0px 4px 6px rgba(0,0,0,0.1))', transformOrigin: 'center' }}
         animate={{ rotate: [-5, 10, -5] }}
         transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-        transform="origin-center"
       />
       {/* Right Arm/Hand */}
       <motion.path 
@@ -40,7 +39,7 @@ export const CuteBot = () => (
         stroke="white" 
         strokeWidth="18" 
         strokeLinecap="round"
-        style={{ filter: 'drop-shadow(0px 4px 6px rgba(0,0,0,0.1))' }}
+        style={{ filter: 'drop-shadow(0px 4px 6px rgba(0,0,0,0.1))', transformOrigin: 'center' }}
         animate={{ rotate: [5, -15, 5] }}
         transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
       />

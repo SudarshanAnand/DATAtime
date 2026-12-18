@@ -1,9 +1,16 @@
 # DATAtime: Omnichannel Marketing & Revenue Analytics
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-app.datatime.workers.dev-7C3AED?style=flat-square)](https://app.datatime.workers.dev)
+[![CI](https://github.com/SudarshanAnand/DATAtime/actions/workflows/ci.yml/badge.svg)](https://github.com/SudarshanAnand/DATAtime/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-D4F84F?style=flat-square&labelColor=1D1F38)](LICENSE)
+
 **BSc Computer Science & AI Final Capstone Project (Academic Year 2026-2027)**  
 **Birla Institute of Technology & Science (BITS), Pilani**
 
-DATAtime is a privacy-first, local analytical workspace that transforms raw **Meta Ads**, **Instagram Organic**, and **Hotmart Sales** CSV exports into audited daily metrics, explainable pure-Python machine learning models, enriched launch and checkout analytics, and role-separated team access with zero paid external AI APIs.
+> **Live Demo:** **[https://app.datatime.workers.dev](https://app.datatime.workers.dev)**  
+> Click **Examiner Preview (Read-Only)** on the entry gate to explore all views, ML model cards, CSV downloads, and the grounded analyst with no passphrase required. See [DEMO_GUIDE.md](DEMO_GUIDE.md) for a 5-minute walkthrough.
+
+DATAtime is a privacy-first analytical workspace that transforms raw **Meta Ads**, **Instagram Organic**, and **Hotmart Sales** CSV exports into audited daily metrics, explainable pure-Python machine learning models, enriched launch and checkout analytics, and role-separated team access with zero paid external AI APIs.
 
 ---
 
@@ -223,14 +230,29 @@ Latest verified results:
 
 ---
 
-## Hosting Note (Can GitHub Pages Host the Live App?)
+## Live Cloud Deployment (Cloudflare Python Workers + D1)
 
-GitHub hosts this repository, source code, documentation, PDFs, and screenshots, **but GitHub Pages serves static files only**. It cannot run Python/FastAPI or persist SQLite databases (`dashboard.sqlite` and `account.sqlite`).
+DATAtime runs **live at $0/month** on Cloudflare's Free tier inside [`cloudflare/`](cloudflare/):
 
-To share a **live public URL** where anyone can interact with the full app:
-1. Deploy **`web/` (FastAPI)** using `uvicorn tools.dashboard_api:app --host 0.0.0.0 --port $PORT` on **Render**, **Railway**, or **Fly.io** (set `DATATIME_PUBLIC_ORIGIN` to your frontend domain and `DATATIME_COOKIE_SECURE=1`).
-2. Deploy **`web/` (Next.js)** on **Vercel** with `NEXT_PUBLIC_DATA_API_URL` pointed at your deployed FastAPI URL.
-3. For a quick capstone demo without cloud setup, run both commands locally (as above) or share the included PDF reports and screenshots straight from this GitHub repository.
+- **URL:** [https://app.datatime.workers.dev](https://app.datatime.workers.dev) (Worker `app` on account subdomain `datatime.workers.dev`)
+- **Frontend:** Next.js 16 static export (`NEXT_OUTPUT_EXPORT=1 npm run build`) served via Workers Static Assets (`run_worker_first: ["/api/*"]`)
+- **Backend:** FastAPI running natively on Cloudflare Python Workers (`workers.asgi` + `pywrangler`)
+- **Database:** Cloudflare D1 (`datatime-db`) with precomputed ML/enrichment caches plus live date-sliced SQL queries for `/api/summary`
+- **Security:** Native WebCrypto **PBKDF2-SHA256 (`100,000` iterations)** in place of local `scrypt`, `HttpOnly` / `Secure` / `SameSite=Lax` cookies, exact same-origin CSRF checks, and read-only Examiner RBAC (`HTTP 403` on writes). See [SECURITY.md](SECURITY.md).
+- **Free-plan trade-off:** Full 84k-row CSV uploads run through the local Python pipeline (`npm run data:import`) so the cloud Worker stays inside the `128 MB` memory limit (`HTTP 501` guard in production).
+
+### Redeploying to Cloudflare
+```powershell
+cd web
+$env:NEXT_OUTPUT_EXPORT = "1"; npm run build
+Copy-Item -Recurse -Force out\* ..\cloudflare\public\
+cd ..\cloudflare
+..\web\.venv\Scripts\python.exe export_d1_seed.py
+npx --yes wrangler d1 execute datatime-db --remote --yes --file=d1_seed_full.sql
+.venv\Scripts\python.exe -m pywrangler deploy
+```
+
+*(Note: GitHub Pages only serves static files, so Cloudflare Workers + D1 hosts both the static Next.js frontend and FastAPI backend together on one origin.)*
 
 ---
 
@@ -239,6 +261,10 @@ To share a **live public URL** where anyone can interact with the full app:
 ```text
 DATAtime/
   README.md                           # Full project documentation (this file)
+  DEMO_GUIDE.md                       # 5-minute Examiner & Viva walkthrough
+  SECURITY.md                         # Privacy, auth, RBAC & export safety policy
+  LICENSE                             # MIT license
+  .github/workflows/                  # CI checks & weekly live smoke test
   CAPSTONE_STATUS.md                  # Historical September implementation note
   VALIDATION_RESULTS.md               # Verification log (September baseline + Final build)
   Final_Study_Project_Report.pdf      # Formal capstone report PDF
@@ -247,14 +273,20 @@ DATAtime/
   Presentation_Editable.pptx          # Editable PowerPoint backup
   Original_Design_Report_Aug2026.pdf  # Initial August design proposal
   screenshots/                        # Full-page UI & slide deck captures
+  cloudflare/                         # FastAPI Python Worker + D1 deployment config
+    wrangler.jsonc                    # Worker bindings (DB, ASSETS, python_workers)
+    pyproject.toml                    # Worker Python dependencies (FastAPI, pywrangler)
+    export_d1_seed.py                 # Generates chunked D1 SQL seed (zero credentials)
+    src/main.py                       # Cloud FastAPI Worker (WebCrypto PBKDF2 + D1)
   web/
     data/                             # Anonymized 2025 demo CSV exports (no PII)
+    public/og-image.webp              # Branded OpenGraph social preview card
     public/presentation/              # WebP captures powering /presentation
     src/app/                          # Next.js 16 App Router pages & globals.css
     src/components/                   # Auth, ML charts, Insights enrichments, Slides, Chatbot
     src/data/                         # Typed API client, Context & metric helpers
     src/views/                        # Route view orchestrators
-    tools/                            # FastAPI API, ETL, Auth, ML, Advisor/MCP & 15 unit tests
+    tools/                            # FastAPI API, ETL, Auth, ML, Advisor/MCP & unit tests
     DATA_PIPELINE.md                  # Source schema & validation documentation
     README.md                         # Web app run & verification guide
 ```

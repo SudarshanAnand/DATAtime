@@ -498,6 +498,11 @@ def reset_demo_imports(request: Request) -> dict:
     return {"status": "reset", "message": f"Restored packaged demo CSV datasets (by {user['full_name']})."}
 
 
+def _safe_csv_cell(value) -> str:
+    s = "" if value is None else str(value)
+    return "'" + s if s[:1] in ("=", "+", "-", "@", "\t", "\r") else s
+
+
 @app.get("/api/export.csv")
 def export_csv(start: date | None = None, end: date | None = None, granularity: str = "summary") -> Response:
     start_iso, end_iso = checked_range(start, end)
@@ -521,7 +526,50 @@ def export_csv(start: date | None = None, end: date | None = None, granularity: 
 
     writer.writerow(columns)
     for row in rows:
-        writer.writerow([row.get(column) if row.get(column) is not None else "" for column in columns])
+        writer.writerow([_safe_csv_cell(row.get(column)) for column in columns])
+    return Response(
+        content=output.getvalue(),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+@app.get("/api/ml/reproducibility.csv")
+def export_ml_reproducibility(
+    kind: str = "forecast",
+    start: date | None = None,
+    end: date | None = None,
+) -> Response:
+    start_iso, end_iso = checked_range(start, end)
+    ml_data = compute_ml_suite(start_iso, end_iso)
+    output = io.StringIO(newline="")
+    writer = csv.writer(output)
+    if kind == "clusters":
+        columns = ["day", "cluster_id", "cluster_name", "pc1", "pc2", "meta_spend", "hotmart_brl", "ig_visits"]
+        writer.writerow(columns)
+        for pt in ml_data.get("kmeans_pca", {}).get("points", []):
+            writer.writerow([_safe_csv_cell(pt.get(col)) for col in columns])
+        filename = "datatime-kmeans-pca-clusters.csv"
+    elif kind == "forecast":
+        hf = ml_data.get("holt_forecast", {})
+        columns = ["day", "segment", "actual_brl", "predicted_brl", "low_80_brl", "high_80_brl", "low_95_brl", "high_95_brl"]
+        writer.writerow(columns)
+        for row in hf.get("history", []):
+            writer.writerow([_safe_csv_cell(row.get("day")), "history", _safe_csv_cell(row.get("actual")), "", "", "", "", ""])
+        for row in hf.get("forecast", []):
+            writer.writerow([
+                _safe_csv_cell(row.get("day")),
+                "forecast",
+                "",
+                _safe_csv_cell(row.get("predicted")),
+                _safe_csv_cell(row.get("low_80")),
+                _safe_csv_cell(row.get("high_80")),
+                _safe_csv_cell(row.get("low_95")),
+                _safe_csv_cell(row.get("high_95")),
+            ])
+        filename = "datatime-holt-forecast.csv"
+    else:
+        raise HTTPException(status_code=422, detail="kind must be 'forecast' or 'clusters'")
     return Response(
         content=output.getvalue(),
         media_type="text/csv; charset=utf-8",
@@ -537,7 +585,7 @@ def export_rejection_report() -> Response:
     writer = csv.writer(output)
     writer.writerow(columns)
     for row in issues:
-        writer.writerow([row.get(col) if row.get(col) is not None else "" for col in columns])
+        writer.writerow([_safe_csv_cell(row.get(col)) for col in columns])
     return Response(
         content=output.getvalue(),
         media_type="text/csv; charset=utf-8",

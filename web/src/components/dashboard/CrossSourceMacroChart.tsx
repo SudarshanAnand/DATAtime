@@ -105,7 +105,7 @@ export function CrossSourceMacroChart({ summary }: { summary: DashboardSummary |
                 const share = m.hmBrlSales > 0 ? (m.purchases / m.hmBrlSales) * 100 : null;
                 return (
                   <tr key={m.key} className="hover:bg-gray-50/80 transition-colors">
-                    <th scope="row" className="px-3.5 py-2.5 font-semibold text-gray-900 bg-white tnum">
+                    <th scope="row" className="px-3.5 py-2.5 font-semibold text-gray-900 bg-white tnum whitespace-nowrap">
                       {m.key}
                     </th>
                     <td className="px-3.5 py-2.5 tnum text-gray-700">{money(m.spend, 'BRL')}</td>
@@ -229,9 +229,9 @@ export function CrossSourceMacroChart({ summary }: { summary: DashboardSummary |
         </div>
 
         <div className="mt-auto rounded-2xl bg-white/5 border border-white/10 p-4 space-y-2.5 text-xs">
-          <div className="flex justify-between items-baseline">
+          <div className="flex justify-between items-baseline gap-3">
             <span className="text-gray-400">Simulated Net Blended BRL</span>
-            <span className="text-lg font-bold text-white tnum">{money(modelledBlendedBrl, 'BRL')}</span>
+            <span className="text-lg font-bold text-white tnum whitespace-nowrap">{money(modelledBlendedBrl, 'BRL')}</span>
           </div>
           <div className="flex justify-between items-baseline">
             <span className="text-gray-400">Simulated Macro MER</span>

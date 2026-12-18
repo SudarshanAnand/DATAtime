@@ -605,3 +605,10 @@ export function briefingUrl(start?: string, end?: string) {
   if (end) p.set('end', end);
   return `${base}/api/briefing.json?${p}`;
 }
+
+export function mlReproUrl(kind: 'forecast' | 'clusters', start?: string, end?: string) {
+  const p = new URLSearchParams({ kind });
+  if (start) p.set('start', start);
+  if (end) p.set('end', end);
+  return `${base}/api/ml/reproducibility.csv?${p}`;
+}
