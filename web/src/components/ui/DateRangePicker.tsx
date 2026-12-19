@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect, useId } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, useId } from 'react';
 import { createPortal } from 'react-dom';
 import { Calendar, ChevronDown, X } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
@@ -21,12 +21,60 @@ export function DateRangePicker({ className }: { className?: string }) {
   const [endDate, setEndDate] = useState(sharedEnd ?? dateBounds.maxDate ?? '2025-12-31');
   const [isMobile, setIsMobile] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [popoverPos, setPopoverPos] = useState<{
+    top: number;
+    left: number;
+    width: number;
+    maxHeight: number;
+    placement: 'bottom' | 'top';
+    originX: 'left' | 'right';
+  } | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = useReducedMotion();
   const startId = useId();
   const endId = useId();
   const dialogTitleId = useId();
+
+  const updatePopoverPosition = useCallback(() => {
+    const trigger = triggerRef.current;
+    if (!trigger) return;
+    const rect = trigger.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const margin = 12;
+    const gap = 8;
+    const width = Math.min(400, vw - margin * 2);
+    const estHeight = popoverRef.current?.offsetHeight || 312;
+
+    let left = rect.left;
+    let originX: 'left' | 'right' = 'left';
+    if (rect.left + width > vw - margin) {
+      left = rect.right - width;
+      originX = 'right';
+    }
+    left = Math.max(margin, Math.min(left, vw - width - margin));
+
+    const spaceBelow = vh - rect.bottom - gap - margin;
+    const spaceAbove = rect.top - gap - margin;
+    const shouldFlipTop = spaceBelow < Math.min(estHeight, 300) && spaceAbove > spaceBelow;
+    const maxHeight = Math.max(220, shouldFlipTop ? spaceAbove : spaceBelow);
+    const renderedHeight = Math.min(estHeight, maxHeight);
+    const top = shouldFlipTop
+      ? Math.max(margin, rect.top - gap - renderedHeight)
+      : Math.max(margin, rect.bottom + gap);
+
+    setPopoverPos({
+      top,
+      left,
+      width,
+      maxHeight,
+      placement: shouldFlipTop ? 'top' : 'bottom',
+      originX,
+    });
+  }, []);
 
   useEffect(() => {
     setMounted(true);
@@ -58,19 +106,39 @@ export function DateRangePicker({ className }: { className?: string }) {
     }
   }, [sharedStart, sharedEnd, dateBounds.minDate, dateBounds.maxDate]);
 
+  useLayoutEffect(() => {
+    if (!isOpen || isMobile || !mounted) {
+      setPopoverPos(null);
+      return;
+    }
+    updatePopoverPosition();
+    const raf = window.requestAnimationFrame(updatePopoverPosition);
+    window.addEventListener('resize', updatePopoverPosition);
+    window.addEventListener('scroll', updatePopoverPosition, { capture: true, passive: true });
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener('resize', updatePopoverPosition);
+      window.removeEventListener('scroll', updatePopoverPosition, { capture: true });
+    };
+  }, [isOpen, isMobile, mounted, updatePopoverPosition]);
+
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       const target = event.target as Node;
       if (
         containerRef.current &&
         !containerRef.current.contains(target) &&
+        (!popoverRef.current || !popoverRef.current.contains(target)) &&
         (!modalRef.current || !modalRef.current.contains(target))
       ) {
         setIsOpen(false);
       }
     }
     function handleEsc(event: KeyboardEvent) {
-      if (event.key === 'Escape') setIsOpen(false);
+      if (event.key === 'Escape' && isOpen) {
+        setIsOpen(false);
+        triggerRef.current?.focus();
+      }
     }
     document.addEventListener('mousedown', handleClickOutside);
     document.addEventListener('keydown', handleEsc);
@@ -78,7 +146,7 @@ export function DateRangePicker({ className }: { className?: string }) {
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('keydown', handleEsc);
     };
-  }, []);
+  }, [isOpen]);
 
   const anchorEnd = dateBounds.maxDate ?? '2025-12-31';
   const anchorStart = dateBounds.minDate ?? '2025-01-01';
@@ -214,6 +282,7 @@ export function DateRangePicker({ className }: { className?: string }) {
   return (
     <div className={cn('relative', isOpen && !isMobile ? 'z-50' : 'z-30', className)} ref={containerRef}>
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setIsOpen((v) => !v)}
         aria-expanded={isOpen}
@@ -225,21 +294,42 @@ export function DateRangePicker({ className }: { className?: string }) {
         <ChevronDown className={cn('w-4 h-4 text-gray-400 transition-transform duration-200', isOpen && 'rotate-180')} aria-hidden="true" />
       </button>
 
-      {!isMobile && (
-        <AnimatePresence>
-          {isOpen && (
-            <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 8, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.97 }}
-              transition={{ duration: 0.2, ease: [0.32, 0.72, 0, 1] }}
-              className="absolute right-0 mt-2 w-[360px] max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden z-50"
-            >
-              {pickerBody}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      )}
+      {mounted && !isMobile &&
+        createPortal(
+          <AnimatePresence>
+            {isOpen && popoverPos && (
+              <motion.div
+                ref={popoverRef}
+                role="dialog"
+                aria-label="Select date range"
+                initial={
+                  prefersReducedMotion
+                    ? false
+                    : { opacity: 0, y: popoverPos.placement === 'top' ? 6 : -6, scale: 0.97 }
+                }
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={
+                  prefersReducedMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, y: popoverPos.placement === 'top' ? 4 : -4, scale: 0.97 }
+                }
+                transition={{ duration: 0.18, ease: [0.32, 0.72, 0, 1] }}
+                style={{
+                  position: 'fixed',
+                  top: popoverPos.top,
+                  left: popoverPos.left,
+                  width: popoverPos.width,
+                  maxHeight: popoverPos.maxHeight,
+                  transformOrigin: `${popoverPos.placement === 'top' ? 'bottom' : 'top'} ${popoverPos.originX}`,
+                }}
+                className="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-y-auto overscroll-contain z-[80]"
+              >
+                {pickerBody}
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body,
+        )}
 
       {mounted && isMobile &&
         createPortal(
